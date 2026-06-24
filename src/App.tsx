@@ -131,20 +131,29 @@ export default function App() {
     }
   };
 
+  // Helper: fetch with static JSON fallback
+  const fetchJson = async <T,>(apiUrl: string, staticUrl: string): Promise<T | null> => {
+    try {
+      const res = await fetch(apiUrl);
+      if (res.ok) return await res.json();
+    } catch {}
+    try {
+      const fallback = await fetch(staticUrl);
+      if (fallback.ok) return await fallback.json();
+    } catch {}
+    return null;
+  };
+
   // Fetch initial posts and categories
   useEffect(() => {
     const fetchMetadata = async () => {
       try {
-        const [postsRes, catsRes] = await Promise.all([
-          fetch("/api/posts"),
-          fetch("/api/categories")
+        const [postsData, catsData] = await Promise.all([
+          fetchJson<any[]>("/api/posts", "/data/posts.json"),
+          fetchJson<any[]>("/api/categories", "/data/categories.json")
         ]);
-        if (postsRes.ok && catsRes.ok) {
-          const postsData = await postsRes.json();
-          const catsData = await catsRes.json();
-          setPosts(postsData);
-          setCategories(catsData);
-        }
+        if (postsData) setPosts(postsData);
+        if (catsData) setCategories(catsData);
       } catch (err) {
         console.error("Failed to load initial metadata", err);
       } finally {
@@ -164,9 +173,10 @@ export default function App() {
       const fetchFullPost = async () => {
         setLoading(true);
         try {
-          const res = await fetch(`/api/posts/${category}/${slug}`);
-          if (res.ok) {
-            const data = await res.json();
+          const data = await fetchJson<{
+            post: Post; previous: any; next: any; related: Post[]
+          }>(`/api/posts/${category}/${slug}`, `/data/posts/${category}/${slug}.json`);
+          if (data) {
             setActivePost(data.post);
             setActivePostMeta({
               previous: data.previous,
