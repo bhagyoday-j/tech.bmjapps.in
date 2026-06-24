@@ -1,0 +1,1500 @@
+import React, { useState, useEffect } from "react";
+import { 
+  BookOpen, Clock, Calendar, ArrowRight, ArrowLeft, 
+  Search, Terminal, Share2, Twitter, Github, Mail, 
+  Copy, Check, ChevronRight, ChevronDown, Bookmark, ArrowUpRight,
+  TrendingUp, Compass, Sparkles, Filter, Database, Brain, Lock, Server, Layers, Globe, Code, Cpu, ShieldAlert
+} from "lucide-react";
+
+import { Post, Category, Author } from "./types";
+import Navbar from "./components/Navbar";
+import Footer from "./components/Footer";
+import BlogCard from "./components/BlogCard";
+
+const FAQS = [
+  {
+    question: "What is tech.bmjapps.in?",
+    answer: "tech.bmjapps.in is a professional, high-performance software engineering publication. We deliver production-ready, zero-fluff blueprints, system design guides, security audits, and framework performance analysis curated specifically for senior software engineers and architects."
+  },
+  {
+    question: "What technology stacks are covered in tech.bmjapps.in guides?",
+    answer: "Our technical deep-dives focus on modern, scalable engineering stacks including Next.js 15 (App Router, Metadata, SSG), React 19 (React Compiler, Server Components), TypeScript, high-concurrency Node.js event loops, robust PostgreSQL indexing/optimizations, secure Docker multi-stage deployments, microservice architectures, and secure AI app development using the modern Google Gemini SDK."
+  },
+  {
+    question: "Are the code blueprints on tech.bmjapps.in free to use in commercial projects?",
+    answer: "Yes, absolutely. All tutorials, configuration files, schema designs, and helper scripts published on tech.bmjapps.in are open-sourced under standard MIT and Apache 2.0 licenses. You are fully authorized to copy, adapt, and integrate them into production workloads."
+  },
+  {
+    question: "How can I submit content feedback or request a system design topic?",
+    answer: "We encourage community collaboration. You can send detailed feedback, system optimization ideas, or editorial requests directly to our core engineering desk at bmjapps.in@gmail.com, or propose adjustments via our open GitHub repository workflows."
+  },
+  {
+    question: "Does tech.bmjapps.in track user behavior or drop analytical cookies?",
+    answer: "No, tech.bmjapps.in is dedicated to privacy and speed. We operate as a static engineering hub with zero trackers, zero marketing pixels, and zero analytical cookies. If you choose to subscribe to our newsletter, your email address is encrypted and used exclusively for our engineering updates."
+  }
+];
+
+export default function App() {
+  const [currentPath, setCurrentPath] = useState(window.location.pathname);
+  const [posts, setPosts] = useState<Post[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [activePost, setActivePost] = useState<Post | null>(null);
+  const [activePostMeta, setActivePostMeta] = useState<{ previous: any; next: any; related: Post[] } | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedTag, setSelectedTag] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [darkMode, setDarkMode] = useState(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("theme");
+      if (saved) return saved === "dark";
+      return window.matchMedia("(prefers-color-scheme: dark)").matches;
+    }
+    return false;
+  });
+
+  const [headings, setHeadings] = useState<{ id: string; text: string; level: number }[]>([]);
+  const [activeHeadingId, setActiveHeadingId] = useState("");
+  const [newsletterStatus, setNewsletterStatus] = useState<"idle" | "loading" | "success">("idle");
+  const [newsletterEmail, setNewsletterEmail] = useState("");
+  const [copiedLink, setCopiedLink] = useState(false);
+  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
+  const [errorSearch, setErrorSearch] = useState("");
+  const [isRebooting, setIsRebooting] = useState(false);
+  const [rebootLogs, setRebootLogs] = useState<string[]>([]);
+
+  const handleSimulatedReboot = () => {
+    setIsRebooting(true);
+    setRebootLogs(["[0.00s] SYSTEM CORE: Initiating cluster micro-reboot..."]);
+    
+    setTimeout(() => {
+      setRebootLogs(prev => [...prev, "[0.45s] CACHE MANAGER: Purging dynamic redis pipeline schemas..."]);
+    }, 450);
+
+    setTimeout(() => {
+      setRebootLogs(prev => [...prev, "[0.90s] ROUTE DISPATCHER: Validating static Express gateways..."]);
+    }, 900);
+
+    setTimeout(() => {
+      setRebootLogs(prev => [...prev, "[1.35s] SECURE HANDSHAKE: Refreshing credentials & OAuth keys..."]);
+    }, 1350);
+
+    setTimeout(() => {
+      setRebootLogs(prev => [...prev, "[1.80s] HEALTH MONITOR: Nodes reporting active. Redirecting to home..."]);
+    }, 1800);
+
+    setTimeout(() => {
+      setIsRebooting(false);
+      setRebootLogs([]);
+      navigate("/");
+    }, 2400);
+  };
+
+  const handleErrSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (errorSearch.trim()) {
+      setSearchQuery(errorSearch);
+      navigate("/");
+    }
+  };
+
+  // Synchronize Dark Mode Class on DocumentElement
+  useEffect(() => {
+    if (darkMode) {
+      document.documentElement.classList.add("dark");
+      localStorage.setItem("theme", "dark");
+    } else {
+      document.documentElement.classList.remove("dark");
+      localStorage.setItem("theme", "light");
+    }
+  }, [darkMode]);
+
+  // Sync route with window location
+  useEffect(() => {
+    const handlePopState = () => {
+      setCurrentPath(window.location.pathname);
+    };
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
+
+  // Custom Navigation Handler
+  const navigate = (path: string) => {
+    window.history.pushState(null, "", path);
+    setCurrentPath(path);
+    window.scrollTo({ top: 0, behavior: "instant" });
+    // Clear search and filters unless explicitly routed to search
+    if (path !== "/") {
+      setSearchQuery("");
+      setSelectedTag("");
+      setSelectedCategory("");
+    }
+  };
+
+  // Fetch initial posts and categories
+  useEffect(() => {
+    const fetchMetadata = async () => {
+      try {
+        const [postsRes, catsRes] = await Promise.all([
+          fetch("/api/posts"),
+          fetch("/api/categories")
+        ]);
+        if (postsRes.ok && catsRes.ok) {
+          const postsData = await postsRes.json();
+          const catsData = await catsRes.json();
+          setPosts(postsData);
+          setCategories(catsData);
+        }
+      } catch (err) {
+        console.error("Failed to load initial metadata", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchMetadata();
+  }, []);
+
+  // Handle URL changes to load individual post if applicable
+  useEffect(() => {
+    const segments = currentPath.split("/").filter(Boolean);
+    
+    // Check if matching /[category]/[slug]
+    if (segments.length === 2 && segments[0] !== "categories") {
+      const [category, slug] = segments;
+      const fetchFullPost = async () => {
+        setLoading(true);
+        try {
+          const res = await fetch(`/api/posts/${category}/${slug}`);
+          if (res.ok) {
+            const data = await res.json();
+            setActivePost(data.post);
+            setActivePostMeta({
+              previous: data.previous,
+              next: data.next,
+              related: data.related
+            });
+          } else {
+            setActivePost(null);
+            setActivePostMeta(null);
+          }
+        } catch (err) {
+          console.error("Failed to fetch full article", err);
+          setActivePost(null);
+        } finally {
+          setLoading(false);
+        }
+      };
+      fetchFullPost();
+    } else {
+      setActivePost(null);
+      setActivePostMeta(null);
+    }
+  }, [currentPath]);
+
+  // Code Highlight + Table of Contents Generation
+  useEffect(() => {
+    if (activePost && activePost.contentHtml) {
+      // Small timeout to guarantee DOM is loaded
+      const timer = setTimeout(() => {
+        highlightAndAddCopyButtons();
+        generateTOC();
+      }, 50);
+      return () => clearTimeout(timer);
+    }
+  }, [activePost]);
+
+  // Scroll spy to highlight active Heading inside Table of Contents
+  useEffect(() => {
+    if (headings.length === 0) return;
+
+    const handleScroll = () => {
+      const headingElements = headings.map(h => document.getElementById(h.id)).filter(Boolean) as HTMLElement[];
+      let currentActiveId = "";
+      
+      for (const el of headingElements) {
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= 120) {
+          currentActiveId = el.id;
+        }
+      }
+      
+      if (currentActiveId) {
+        setActiveHeadingId(currentActiveId);
+      } else if (headings.length > 0) {
+        setActiveHeadingId(headings[0].id);
+      }
+    };
+
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [headings]);
+
+  // Generate Technical SEO Schema injection & On-Page Meta Tag synchronization
+  useEffect(() => {
+    // 1. Dynamic On-Page SEO meta and title updating
+    const segments = currentPath.split("/").filter(Boolean);
+    const origin = typeof window !== "undefined" ? window.location.origin : "https://tech.bmjapps.in";
+    const canonicalUrl = `${origin}${currentPath}`;
+
+    // Base SEO targets
+    let title = "tech.bmjapps.in | Premium Engineering Blueprints & Programming Tech News";
+    let description = "tech.bmjapps.in delivers expert, zero-slop production-ready programming tutorials, system design guidelines, database deep-dives, and modern software engineering tech news for professional developers.";
+    let keywords = "tech news, programming, software engineering, system design, web development, coding tutorials, Next.js 15, React 19, Node.js event loop, database indexing, docker deployment, clean architecture";
+    let ogImage = "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1200&h=630&q=80";
+
+    const isSpecial = (s: string) => [ "categories", "about", "contact", "privacy-policy", "terms", "disclaimer" ].includes(s);
+
+    if (currentPath === "/500") {
+      title = "500 Core Engine Interrupted | tech.bmjapps.in Runtime Error";
+      description = "The requested core node encountered an unhandled runtime exception or stack overflow error.";
+    } else if (segments.length === 1) {
+      const page = segments[0];
+      if (page === "categories") {
+        title = "Technical Directories & Stacks | tech.bmjapps.in Programming Guides";
+        description = "Browse system design directories, backend blueprints, React frameworks, security policies, and DevOps tutorials.";
+        keywords = "programming, tech directories, tech news, system design categories, web development modules";
+      } else if (page === "about") {
+        title = "About tech.bmjapps.in | Zero-Slop Professional Software Engineering Guides";
+        description = "tech.bmjapps.in is a highly specialized developer-first blog and tech news platform dedicated to real-world, production-ready system architecture.";
+        keywords = "about tech.bmjapps.in, tech news platform, software engineering standards, team, programming values";
+      } else if (page === "contact") {
+        title = "Contact Editorial Desk | tech.bmjapps.in System Inquiries";
+        description = "Get in touch with tech.bmjapps.in editors for corrections, system design tutorials, advertising, or technical auditing proposals.";
+        keywords = "contact tech blog, editorial desk, support, programming feedback, tech news tips";
+      } else if (isSpecial(page)) {
+        title = `${page.charAt(0).toUpperCase() + page.slice(1).replace("-", " ")} | tech.bmjapps.in Guidelines`;
+        description = `Official legal guidelines, terms, or privacy directives for tech.bmjapps.in engineering hub.`;
+      } else {
+        // Must be a category page
+        const catMeta = categories.find(c => c.slug === page);
+        if (catMeta) {
+          title = `${catMeta.title} Tutorials & Tech News | tech.bmjapps.in Blueprints`;
+          description = catMeta.description || `In-depth technical guides, blueprints, performance tuning, and development news for ${catMeta.title}.`;
+          keywords = `tech news, programming, ${catMeta.title}, ${catMeta.title} tutorial, development blueprints, ${keywords}`;
+        } else if (!loading) {
+          // 404
+          title = "404 Node Not Resolved | tech.bmjapps.in Router Error";
+          description = "The requested URI path could not be resolved by our core system routing tables.";
+        }
+      }
+    } else if (segments.length === 2) {
+      if (activePost) {
+        title = `${activePost.title} | tech.bmjapps.in Guides & Programming News`;
+        description = activePost.description;
+        keywords = `${activePost.tags.join(", ")}, tech news, programming, software blueprints, ${keywords}`;
+        if (activePost.featuredImage) {
+          ogImage = activePost.featuredImage;
+        }
+      } else if (!loading) {
+        title = "404 Node Not Resolved | tech.bmjapps.in Router Error";
+        description = "The requested URI path could not be resolved by our core system routing tables.";
+      }
+    } else if (segments.length > 2 && !loading) {
+      title = "404 Node Not Resolved | tech.bmjapps.in Router Error";
+      description = "The requested URI path could not be resolved by our core system routing tables.";
+    }
+
+    // Apply titles & head tags
+    document.title = title;
+
+    const updateMeta = (nameOrProp: string, value: string, isProperty = false) => {
+      const selector = isProperty ? `meta[property="${nameOrProp}"]` : `meta[name="${nameOrProp}"]`;
+      let el = document.querySelector(selector);
+      if (!el) {
+        el = document.createElement("meta");
+        if (isProperty) {
+          el.setAttribute("property", nameOrProp);
+        } else {
+          el.setAttribute("name", nameOrProp);
+        }
+        document.head.appendChild(el);
+      }
+      el.setAttribute("content", value);
+    };
+
+    updateMeta("description", description);
+    updateMeta("keywords", keywords);
+    
+    // OG Meta tags
+    updateMeta("og:title", title, true);
+    updateMeta("og:description", description, true);
+    updateMeta("og:image", ogImage, true);
+    updateMeta("og:url", canonicalUrl, true);
+    updateMeta("og:type", segments.length === 2 && activePost ? "article" : "website", true);
+
+    // Twitter Card Meta tags
+    updateMeta("twitter:title", title);
+    updateMeta("twitter:description", description);
+    updateMeta("twitter:image", ogImage);
+    updateMeta("twitter:url", canonicalUrl);
+
+    // Link canonical
+    let canonicalLink = document.querySelector('link[rel="canonical"]');
+    if (!canonicalLink) {
+      canonicalLink = document.createElement("link");
+      canonicalLink.setAttribute("rel", "canonical");
+      document.head.appendChild(canonicalLink);
+    }
+    canonicalLink.setAttribute("href", canonicalUrl);
+
+
+    // 2. Organization & Website Schema (Always injected)
+    injectSchema("seo-org-schema", {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "tech.bmjapps.in",
+      "url": "https://tech.bmjapps.in",
+      "logo": "https://tech.bmjapps.in/logo.png",
+      "sameAs": [
+        "https://twitter.com/bmjapps",
+        "https://github.com/bmjapps"
+      ]
+    });
+
+    injectSchema("seo-website-schema", {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "tech.bmjapps.in",
+      "url": "https://tech.bmjapps.in",
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": "https://tech.bmjapps.in/?q={search_term_string}",
+        "query-input": "required name=search_term_string"
+      }
+    });
+
+    // 3. FAQ Schema - Dynamically generated with the exact JSON-LD FAQPage structure requested
+    injectSchema("seo-faq-schema", {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": FAQS.map(faq => ({
+        "@type": "Question",
+        "name": faq.question,
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": `<p>${faq.answer}</p>`
+        }
+      }))
+    });
+
+    // 4. Article Page & Breadcrumb Schema
+    if (activePost) {
+      injectSchema("seo-article-schema", {
+        "@context": "https://schema.org",
+        "@type": "TechArticle",
+        "headline": activePost.title,
+        "description": activePost.description,
+        "image": activePost.featuredImage,
+        "datePublished": activePost.date,
+        "dateModified": activePost.updated,
+        "author": {
+          "@type": "Person",
+          "name": activePost.author,
+          "url": "https://tech.bmjapps.in/authors"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "tech.bmjapps.in",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://tech.bmjapps.in/logo.png"
+          }
+        },
+        "dependencies": activePost.category,
+        "proficiencyLevel": "Advanced"
+      });
+
+      injectSchema("seo-breadcrumb-schema", {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://tech.bmjapps.in"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": activePost.category,
+            "item": `https://tech.bmjapps.in/${activePost.category}`
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": activePost.title,
+            "item": `https://tech.bmjapps.in/${activePost.category}/${activePost.slug}`
+          }
+        ]
+      });
+    } else {
+      // Clear page specific schemas
+      removeSchema("seo-article-schema");
+      removeSchema("seo-breadcrumb-schema");
+    }
+  }, [currentPath, activePost, categories, loading]);
+
+  const injectSchema = (id: string, schemaObj: any) => {
+    let script = document.getElementById(id) as HTMLScriptElement;
+    if (!script) {
+      script = document.createElement("script");
+      script.id = id;
+      script.type = "application/ld+json";
+      document.head.appendChild(script);
+    }
+    script.innerText = JSON.stringify(schemaObj);
+  };
+
+  const removeSchema = (id: string) => {
+    const script = document.getElementById(id);
+    if (script) script.remove();
+  };
+
+  // Parsing Code Blocks inside raw HTML container
+  const highlightAndAddCopyButtons = () => {
+    const container = document.getElementById("article-content");
+    if (!container) return;
+
+    const preElements = container.getElementsByTagName("pre");
+    for (let i = 0; i < preElements.length; i++) {
+      const pre = preElements[i];
+      if (pre.getAttribute("data-processed") === "true") continue;
+      pre.setAttribute("data-processed", "true");
+
+      const code = pre.getElementsByTagName("code")[0];
+      if (!code) continue;
+
+      let lang = "code";
+      const classes = Array.from(code.classList);
+      const langClass = classes.find((c) => c.startsWith("language-"));
+      if (langClass) {
+        lang = langClass.replace("language-", "");
+      }
+
+      const rawCode = code.innerText;
+
+      // Dynamic custom syntax highlighting (RegEx matching token classes)
+      let highlightedText = rawCode
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+
+      highlightedText = highlightedText
+        .replace(/(\/\/[^\n]*|\/\*[\s\S]*?\*\/)/g, '<span class="token comment">$1</span>')
+        .replace(/(["'`])(.*?)\1/g, '<span class="token string">$1$2$1</span>')
+        .replace(/\b(const|let|var|function|return|import|export|from|async|await|try|catch|if|else|for|while|class|extends|new|interface|type|default|from)\b/g, '<span class="token keyword">$1</span>')
+        .replace(/\b(true|false|null|undefined)\b/g, '<span class="token boolean">$1</span>')
+        .replace(/\b(\d+)\b/g, '<span class="token number">$1</span>')
+        .replace(/\b([a-zA-Z_]\w*)(?=\()/g, '<span class="token function">$1</span>');
+
+      const lines = highlightedText.split("\n");
+      const formattedLines = lines.map((line, idx) => {
+        if (idx === lines.length - 1 && line === "") return "";
+        return `<div><span class="code-line-number">${idx + 1}</span>${line || " "}</div>`;
+      }).join("");
+
+      code.innerHTML = formattedLines;
+
+      // Wrap pre inside terminal console mockup
+      const wrapper = document.createElement("div");
+      wrapper.className = "rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-950 overflow-hidden my-6 shadow-md";
+
+      const header = document.createElement("div");
+      header.className = "code-block-header";
+      
+      const langSpan = document.createElement("span");
+      langSpan.className = "uppercase tracking-wider font-semibold text-[10px]";
+      langSpan.innerText = lang;
+
+      const copyBtn = document.createElement("button");
+      copyBtn.className = "flex items-center gap-1 hover:text-white transition duration-200 cursor-pointer text-[10px]";
+      copyBtn.innerHTML = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+        <span>Copy</span>
+      `;
+
+      copyBtn.onclick = () => {
+        navigator.clipboard.writeText(rawCode).then(() => {
+          copyBtn.innerHTML = `
+            <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-emerald-400"><path d="M20 6 9 17l-5-5"/></svg>
+            <span class="text-emerald-400 font-bold">Copied!</span>
+          `;
+          setTimeout(() => {
+            copyBtn.innerHTML = `
+              <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+              <span>Copy</span>
+            `;
+          }, 2000);
+        });
+      };
+
+      header.appendChild(langSpan);
+      header.appendChild(copyBtn);
+
+      pre.parentNode?.insertBefore(wrapper, pre);
+      wrapper.appendChild(header);
+      wrapper.appendChild(pre);
+      
+      pre.className = "p-4 m-0 bg-transparent border-none rounded-none shadow-none text-zinc-300";
+    }
+  };
+
+  // Generate dynamic table of contents headings list
+  const generateTOC = () => {
+    const container = document.getElementById("article-content");
+    if (!container) return;
+
+    const headingEls = container.querySelectorAll("h2, h3");
+    const extracted = Array.from(headingEls).map((el, index) => {
+      const id = `heading-${index}`;
+      el.id = id;
+      return {
+        id,
+        text: (el as HTMLElement).innerText,
+        level: el.tagName === "H2" ? 2 : 3
+      };
+    });
+    setHeadings(extracted);
+  };
+
+  const handleCopyLink = () => {
+    navigator.clipboard.writeText(window.location.href);
+    setCopiedLink(true);
+    setTimeout(() => setCopiedLink(false), 2000);
+  };
+
+  const handleSubNewsletter = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newsletterEmail) return;
+    setNewsletterStatus("loading");
+    
+    fetch("/api/newsletter/subscribe", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: newsletterEmail })
+    }).then(res => {
+      if (res.ok) {
+        setNewsletterStatus("success");
+        setNewsletterEmail("");
+      } else {
+        setNewsletterStatus("idle");
+      }
+    }).catch(() => setNewsletterStatus("idle"));
+  };
+
+  // Get active category icon
+  const getCategoryIcon = (slug: string) => {
+    switch (slug) {
+      case "nodejs": return <Server size={20} />;
+      case "nextjs": return <Layers size={20} />;
+      case "react": return <Code size={20} />;
+      case "javascript": return <Cpu size={20} />;
+      case "typescript": return <ShieldAlert size={20} />;
+      case "cybersecurity": return <Lock size={20} />;
+      case "devops": return <Terminal size={20} />;
+      case "ai": return <Brain size={20} />;
+      case "databases": return <Database size={20} />;
+      case "system-design": return <Globe size={20} />;
+      case "tech-news": return <Compass size={20} />;
+      default: return <BookOpen size={20} />;
+    }
+  };
+
+  // --- RENDERING VIEWS ---
+
+  // Category Pages /:category
+  const segments = currentPath.split("/").filter(Boolean);
+  const isCategoryPage = segments.length === 1 && ![ "categories", "about", "contact", "privacy-policy", "terms", "disclaimer", "500" ].includes(segments[0]);
+  const activeCategorySlug = isCategoryPage ? segments[0] : "";
+  const activeCategoryMeta = categories.find(c => c.slug === activeCategorySlug);
+
+  const is500 = currentPath === "/500";
+  let is404 = false;
+
+  if (!loading && !is500) {
+    if (segments.length === 0) {
+      is404 = false;
+    } else if (segments.length === 1) {
+      const s = segments[0];
+      const isSpecial = [ "categories", "about", "contact", "privacy-policy", "terms", "disclaimer" ].includes(s);
+      const isValidCategory = categories.some(c => c.slug === s);
+      if (!isSpecial && !isValidCategory) {
+        is404 = true;
+      }
+    } else if (segments.length === 2) {
+      const [cat, slug] = segments;
+      const isSpecialCategory = ["categories"].includes(cat);
+      if (isSpecialCategory || !activePost) {
+        is404 = true;
+      }
+    } else {
+      is404 = true;
+    }
+  }
+
+  // Filtered posts based on state
+  const filteredPosts = posts.filter(post => {
+    if (activeCategorySlug && post.category !== activeCategorySlug) return false;
+    if (selectedCategory && post.category !== selectedCategory) return false;
+    if (selectedTag && !post.tags.includes(selectedTag)) return false;
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase();
+      return (
+        post.title.toLowerCase().includes(q) ||
+        post.description.toLowerCase().includes(q) ||
+        post.tags.some(t => t.toLowerCase().includes(q))
+      );
+    }
+    return true;
+  });
+
+  return (
+    <div className="min-h-screen flex flex-col justify-between">
+      {/* Navigation */}
+      <Navbar
+        currentPath={currentPath}
+        onNavigate={navigate}
+        onSearch={(q) => {
+          setSearchQuery(q);
+          setSelectedCategory("");
+          setSelectedTag("");
+        }}
+        darkMode={darkMode}
+        onToggleDarkMode={() => setDarkMode(!darkMode)}
+      />
+
+      {/* Main Content Box */}
+      <main className="flex-grow">
+        {loading ? (
+          <div className="flex flex-col items-center justify-center py-20 gap-3">
+            <div className="w-8 h-8 border-4 border-zinc-900 border-t-transparent dark:border-white dark:border-t-transparent rounded-full animate-spin"></div>
+            <p className="text-sm font-mono text-zinc-500">Retrieving articles...</p>
+          </div>
+        ) : is500 ? (
+          /* --- 500 INTERNAL SERVER ERROR VIEW --- */
+          <div className="max-w-3xl mx-auto px-4 sm:px-6 py-16 text-center space-y-8 select-none">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-medium border border-red-200 dark:border-red-900/50 bg-red-50 dark:bg-red-950/20 text-red-700 dark:text-red-400 shadow-sm">
+              <ShieldAlert size={12} className="text-red-600 dark:text-red-400 animate-pulse" />
+              <span>RUNTIME_EXCEPTION_STUMPED_NODE</span>
+            </div>
+            
+            <div className="space-y-3">
+              <h1 className="text-7xl sm:text-8xl font-mono font-extrabold tracking-tighter text-red-500 dark:text-red-400">
+                500
+              </h1>
+              <h2 className="text-2xl sm:text-3xl font-sans font-bold tracking-tight text-zinc-900 dark:text-white">
+                Core Engine Interrupted
+              </h2>
+              <p className="text-zinc-500 dark:text-zinc-400 max-w-lg mx-auto text-sm sm:text-base leading-relaxed">
+                An unhandled runtime error occurred on the application thread. The server-side environment encountered a segmentation fault or database connection pooling timeout.
+              </p>
+            </div>
+
+            {/* Terminal Log Output */}
+            <div className="max-w-2xl mx-auto text-left rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-950 p-4 shadow-lg overflow-hidden font-mono text-[11px] sm:text-xs">
+              <div className="flex items-center justify-between border-b border-zinc-800 pb-2 mb-3 text-[10px] uppercase font-bold text-zinc-500 tracking-wider">
+                <span>Console Stack Trace</span>
+                <span className="text-red-400 animate-pulse">● CRITICAL_ERROR</span>
+              </div>
+              <div className="space-y-1 text-zinc-400">
+                <p className="text-red-400 font-bold">[FATAL] ReferenceError: process is not defined</p>
+                <p className="pl-4">at EngineCluster.resolveRoute (/src/App.tsx:1205:22)</p>
+                <p className="pl-4">at DatabaseConnector.fetchMetaData (drizzle-orm:48:11)</p>
+                <p className="pl-4">at Express.handleRequest (/server.ts:152:25)</p>
+                <p className="text-zinc-600 mt-2">----------------------------------------------------</p>
+                {isRebooting ? (
+                  <div className="space-y-1 text-indigo-400 font-bold mt-2">
+                    {rebootLogs.map((log, lIdx) => (
+                      <p key={lIdx}>{log}</p>
+                    ))}
+                    <div className="flex items-center gap-2 mt-2">
+                      <div className="w-3 h-3 border-2 border-indigo-400 border-t-transparent rounded-full animate-spin"></div>
+                      <span>Re-compiling path buffers...</span>
+                    </div>
+                  </div>
+                ) : (
+                  <p className="text-zinc-500 mt-2 italic">&gt; Awaiting micro-cluster maintenance...</p>
+                )}
+              </div>
+            </div>
+
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-4">
+              <button
+                disabled={isRebooting}
+                onClick={handleSimulatedReboot}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-indigo-600 hover:bg-indigo-500 disabled:bg-indigo-600/50 text-white font-sans font-bold text-sm rounded-xl transition cursor-pointer shadow-md shadow-indigo-600/10"
+              >
+                <Cpu size={16} className={isRebooting ? "animate-spin" : ""} />
+                {isRebooting ? "Rebooting Cluster..." : "Reboot Server Container"}
+              </button>
+              <button
+                disabled={isRebooting}
+                onClick={() => navigate("/")}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-900/60 text-zinc-700 dark:text-zinc-300 font-sans font-semibold text-sm rounded-xl transition cursor-pointer"
+              >
+                <ArrowLeft size={16} />
+                Return to Safety
+              </button>
+            </div>
+          </div>
+        ) : is404 ? (
+          /* --- 404 NOT FOUND VIEW --- */
+          <div className="max-w-3xl mx-auto px-4 sm:px-6 py-16 text-center space-y-8 select-none">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-medium border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/20 text-zinc-700 dark:text-zinc-400 shadow-sm">
+              <Compass size={12} className="text-zinc-600 dark:text-zinc-400" />
+              <span>ROUTER_RESOLUTION_FAILED</span>
+            </div>
+
+            <div className="space-y-3">
+              <h1 className="text-7xl sm:text-8xl font-mono font-extrabold tracking-tighter text-zinc-300 dark:text-zinc-700">
+                404
+              </h1>
+              <h2 className="text-2xl sm:text-3xl font-sans font-bold tracking-tight text-zinc-900 dark:text-white">
+                Requested Node Not Resolved
+              </h2>
+              <p className="text-zinc-500 dark:text-zinc-400 max-w-md mx-auto text-sm sm:text-base leading-relaxed">
+                The requested URI path <code className="px-1.5 py-0.5 bg-zinc-100 dark:bg-zinc-800 rounded font-mono text-red-500 dark:text-red-400 text-xs sm:text-sm break-all">{currentPath}</code> could not be resolved by our core routing table.
+              </p>
+            </div>
+
+            {/* Error Search Bar */}
+            <form onSubmit={handleErrSearch} className="max-w-md mx-auto relative flex items-center">
+              <Search className="absolute left-3.5 text-zinc-400" size={16} />
+              <input
+                type="text"
+                placeholder="Search technical guides..."
+                value={errorSearch}
+                onChange={(e) => setErrorSearch(e.target.value)}
+                className="w-full text-xs sm:text-sm pl-10 pr-24 py-2.5 border border-zinc-300 dark:border-zinc-700 rounded-xl bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
+              />
+              <button
+                type="submit"
+                className="absolute right-1.5 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white font-sans font-bold text-xs rounded-lg transition cursor-pointer"
+              >
+                Search
+              </button>
+            </form>
+
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+              <button
+                onClick={() => navigate("/")}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-sans font-bold text-sm rounded-xl transition cursor-pointer shadow-md shadow-indigo-600/10"
+              >
+                <ArrowLeft size={16} />
+                Back to Dashboard
+              </button>
+              <button
+                onClick={() => navigate("/categories")}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-900/60 text-zinc-700 dark:text-zinc-300 font-sans font-semibold text-sm rounded-xl transition cursor-pointer"
+              >
+                <BookOpen size={16} />
+                Explore Directories
+              </button>
+            </div>
+
+            {/* Help Block / Popular Directories Shortcut */}
+            <div className="pt-8 border-t border-zinc-100 dark:border-zinc-800 max-w-xl mx-auto">
+              <span className="text-xs font-mono font-bold text-zinc-400 block mb-4 uppercase tracking-widest">Or jump to a popular stack</span>
+              <div className="grid grid-cols-3 gap-3">
+                {categories.slice(0, 3).map(cat => (
+                  <div
+                    key={cat.slug}
+                    onClick={() => navigate(`/${cat.slug}`)}
+                    className="p-3 border border-zinc-100 dark:border-zinc-800 rounded-xl bg-zinc-50/50 dark:bg-zinc-900/10 hover:border-indigo-500/20 dark:hover:border-indigo-500/10 cursor-pointer transition text-center space-y-1 group"
+                  >
+                    <div className="text-zinc-400 dark:text-zinc-500 group-hover:text-indigo-500 dark:group-hover:text-indigo-400 transition-colors flex justify-center">{getCategoryIcon(cat.slug)}</div>
+                    <span className="text-[10px] font-bold text-zinc-600 dark:text-zinc-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors block uppercase font-mono truncate">{cat.title}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        ) : activePost ? (
+          /* --- ARTICLE DETAIL VIEW --- */
+          <article className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 transition-all">
+            {/* Breadcrumbs */}
+            <nav className="flex items-center gap-2 text-xs font-mono text-zinc-500 mb-6 select-none">
+              <button onClick={() => navigate("/")} className="hover:text-zinc-900 dark:hover:text-white transition cursor-pointer">HOME</button>
+              <ChevronRight size={12} />
+              <button onClick={() => navigate(`/${activePost.category}`)} className="hover:text-zinc-900 dark:hover:text-white transition uppercase cursor-pointer">
+                {activePost.category === "nodejs" ? "Node.js" : activePost.category === "nextjs" ? "Next.js" : activePost.category}
+              </button>
+              <ChevronRight size={12} />
+              <span className="text-zinc-400 truncate max-w-[200px] sm:max-w-xs">{activePost.title}</span>
+            </nav>
+
+            {/* Title & Description */}
+            <header className="space-y-4 mb-8">
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-sans font-bold tracking-tight text-zinc-900 dark:text-white leading-tight">
+                {activePost.title}
+              </h1>
+              <p className="text-lg text-zinc-500 dark:text-zinc-400 leading-relaxed font-sans max-w-4xl">
+                {activePost.description}
+              </p>
+
+              {/* Author & Read info */}
+              <div className="flex flex-wrap items-center gap-6 pt-4 text-sm border-b border-zinc-100 dark:border-zinc-800 pb-6 text-zinc-500 dark:text-zinc-400">
+                <div className="flex items-center gap-2">
+                  <div>
+                    <span className="font-semibold text-zinc-800 dark:text-zinc-200">{activePost.author}</span>
+                    <span className="text-xs block text-zinc-400">Contributor</span>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1">
+                  <Calendar size={15} />
+                  <span>
+                    {new Date(activePost.date).toLocaleDateString("en-US", {
+                      month: "long",
+                      day: "numeric",
+                      year: "numeric"
+                    })}
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-1">
+                  <Clock size={15} />
+                  <span>{activePost.readingTime} min read</span>
+                </div>
+              </div>
+            </header>
+
+            {/* Featured Image */}
+            <div className="w-full aspect-video md:max-h-[480px] rounded-2xl overflow-hidden mb-10 shadow-md">
+              <img
+                src={activePost.featuredImage}
+                alt={activePost.title}
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover"
+              />
+            </div>
+
+            {/* Content Sidebar Layout */}
+            <div className="grid grid-cols-1 lg:grid-cols-4 gap-10">
+              {/* Left Sidebar (Desktop Sharing / Authors Info) */}
+              <div className="lg:col-span-1 hidden lg:block space-y-8 sticky top-24 self-start">
+                {/* Social Share Buttons */}
+                <div className="p-5 border border-zinc-200 dark:border-zinc-800 rounded-xl bg-zinc-50/50 dark:bg-zinc-900/30 space-y-4">
+                  <h4 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">Spread the word</h4>
+                  <div className="flex gap-2">
+                    <button 
+                      onClick={() => window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(activePost.title)}&url=${encodeURIComponent(window.location.href)}`)}
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-lg text-sm text-zinc-600 dark:text-zinc-300 transition cursor-pointer"
+                    >
+                      <Twitter size={14} />
+                      Share
+                    </button>
+                    <button 
+                      onClick={handleCopyLink}
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-lg text-sm text-zinc-600 dark:text-zinc-300 transition cursor-pointer"
+                    >
+                      {copiedLink ? <Check size={14} className="text-green-500" /> : <Copy size={14} />}
+                      {copiedLink ? "Copied" : "Copy"}
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Center Main Article text */}
+              <div className="lg:col-span-2">
+                <div 
+                  id="article-content" 
+                  className="markdown-body transition-colors"
+                  dangerouslySetInnerHTML={{ __html: activePost.contentHtml || "" }}
+                />
+
+                {/* Tags in foot */}
+                <div className="flex flex-wrap gap-2 pt-6 mt-10 border-t border-zinc-100 dark:border-zinc-800">
+                  {activePost.tags.map(tag => (
+                    <button
+                      key={tag}
+                      onClick={() => {
+                        setSelectedTag(tag);
+                        navigate("/");
+                      }}
+                      className="text-xs font-mono px-3 py-1 bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-600 dark:text-zinc-400 rounded-lg transition cursor-pointer"
+                    >
+                      #{tag}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Sticky Mobile Share Action */}
+                <div className="flex sm:hidden justify-between gap-2 mt-8 border border-zinc-200 dark:border-zinc-800 p-3 rounded-lg bg-zinc-50 dark:bg-zinc-900/40">
+                  <span className="text-xs text-zinc-400 font-medium py-1">Share this article:</span>
+                  <div className="flex gap-2">
+                    <button onClick={handleCopyLink} className="p-1 text-zinc-600 dark:text-zinc-300 cursor-pointer">
+                      {copiedLink ? <Check size={14} className="text-green-500" /> : <Copy size={14} />}
+                    </button>
+                  </div>
+                </div>
+
+                {/* dynamic navigation pre/next */}
+                {activePostMeta && (
+                  <div className="mt-12 pt-8 border-t border-zinc-200 dark:border-zinc-800 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {activePostMeta.previous ? (
+                      <button 
+                        onClick={() => navigate(`/${activePostMeta.previous.category}/${activePostMeta.previous.slug}`)}
+                        className="p-4 border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-900/50 rounded-xl text-left transition cursor-pointer"
+                      >
+                        <span className="text-[10px] font-mono text-zinc-400 tracking-wider flex items-center gap-1 uppercase mb-1">
+                          <ArrowLeft size={10} /> PREVIOUS POST
+                        </span>
+                        <span className="text-sm font-sans font-bold text-zinc-900 dark:text-white line-clamp-1">
+                          {activePostMeta.previous.title}
+                        </span>
+                      </button>
+                    ) : <div />}
+
+                    {activePostMeta.next ? (
+                      <button 
+                        onClick={() => navigate(`/${activePostMeta.next.category}/${activePostMeta.next.slug}`)}
+                        className="p-4 border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-900/50 rounded-xl text-right transition cursor-pointer"
+                      >
+                        <span className="text-[10px] font-mono text-zinc-400 tracking-wider flex items-center justify-end gap-1 uppercase mb-1">
+                          NEXT POST <ArrowRight size={10} />
+                        </span>
+                        <span className="text-sm font-sans font-bold text-zinc-900 dark:text-white line-clamp-1">
+                          {activePostMeta.next.title}
+                        </span>
+                      </button>
+                    ) : <div />}
+                  </div>
+                )}
+              </div>
+
+              {/* Right Sidebar (Sticky Table of Contents) */}
+              <div className="lg:col-span-1 hidden lg:block sticky top-24 self-start space-y-8">
+                {headings.length > 0 && (
+                  <div className="border border-zinc-200 dark:border-zinc-800 rounded-xl p-5 bg-zinc-50/50 dark:bg-zinc-900/30 max-h-[420px] overflow-y-auto">
+                    <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-400 mb-4 select-none flex items-center gap-1.5">
+                      <span className="w-1 h-3.5 bg-indigo-500 rounded-full"></span>
+                      Table of Contents
+                    </h3>
+                    <ul className="space-y-3 font-sans text-sm">
+                      {headings.map((heading) => (
+                        <li 
+                          key={heading.id} 
+                          style={{ paddingLeft: `${(heading.level - 2) * 12}px` }}
+                        >
+                          <button
+                            onClick={() => {
+                              document.getElementById(heading.id)?.scrollIntoView({ behavior: "smooth" });
+                            }}
+                            className={`text-left leading-snug cursor-pointer transition-colors ${
+                              activeHeadingId === heading.id 
+                                ? "text-indigo-600 dark:text-indigo-400 font-bold border-l-2 border-indigo-500 pl-2 -ml-2.5" 
+                                : "text-zinc-400 dark:text-zinc-500 hover:text-indigo-600 dark:hover:text-indigo-400"
+                            }`}
+                          >
+                            {heading.text}
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Related posts Section */}
+            {activePostMeta && activePostMeta.related.length > 0 && (
+              <section className="mt-16 pt-12 border-t border-zinc-200 dark:border-zinc-800">
+                <h3 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-white mb-8">
+                  Recommended Reading
+                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  {activePostMeta.related.map(post => (
+                    <BlogCard
+                      key={post.slug}
+                      post={post}
+                      onClick={() => navigate(`/${post.category}/${post.slug}`)}
+                    />
+                  ))}
+                </div>
+              </section>
+            )}
+          </article>
+        ) : isCategoryPage ? (
+          /* --- CATEGORY DETAIL ARCHIVE VIEW --- */
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <header className="mb-12 space-y-4 max-w-3xl">
+              <div className="inline-flex p-3 bg-zinc-100 dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 rounded-xl mb-2">
+                {getCategoryIcon(activeCategorySlug)}
+              </div>
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-sans font-bold tracking-tight text-zinc-900 dark:text-white capitalize">
+                {activeCategoryMeta?.title || activeCategorySlug} Archive
+              </h1>
+              <p className="text-lg text-zinc-500 dark:text-zinc-400">
+                {activeCategoryMeta?.desc || "A deep collection of technical posts, reviews, and detailed software guides."}
+              </p>
+              <button
+                onClick={() => navigate("/")}
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-zinc-900 dark:text-white hover:text-zinc-500 transition mt-2 cursor-pointer"
+              >
+                <ArrowLeft size={14} /> Back to Dashboard
+              </button>
+            </header>
+
+            {filteredPosts.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                {filteredPosts.map(post => (
+                  <BlogCard
+                    key={post.slug}
+                    post={post}
+                    onClick={() => navigate(`/${post.category}/${post.slug}`)}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-16 border border-zinc-200 dark:border-zinc-800 rounded-xl">
+                <BookOpen size={48} className="mx-auto text-zinc-400 dark:text-zinc-600 mb-4" />
+                <h3 className="text-lg font-sans font-bold">No posts in this category</h3>
+                <p className="text-zinc-500 text-sm mt-1">We are compiling articles for this tech vertical. Check back soon!</p>
+              </div>
+            )}
+          </div>
+        ) : currentPath === "/categories" ? (
+          /* --- ALL CATEGORIES PAGE --- */
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <header className="mb-12 space-y-4 max-w-3xl">
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-sans font-bold tracking-tight text-zinc-900 dark:text-white">
+                Technical Directories
+              </h1>
+              <p className="text-lg text-zinc-500 dark:text-zinc-400">
+                Browse our core directories of software engineering tutorials, tools updates, and security checklists.
+              </p>
+            </header>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {categories.map(cat => (
+                <div 
+                  key={cat.slug}
+                  onClick={() => navigate(`/${cat.slug}`)}
+                  className="p-6 border border-zinc-200 dark:border-zinc-800 hover:border-zinc-900 dark:hover:border-zinc-200 rounded-2xl bg-white dark:bg-zinc-900 cursor-pointer hover:shadow-md transition duration-200 flex flex-col justify-between h-48"
+                >
+                  <div className="space-y-3">
+                    <div className="text-zinc-900 dark:text-white">{getCategoryIcon(cat.slug)}</div>
+                    <h3 className="text-xl font-bold font-sans tracking-tight text-zinc-900 dark:text-white">
+                      {cat.title}
+                    </h3>
+                    <p className="text-xs text-zinc-500 dark:text-zinc-400 line-clamp-2 leading-relaxed">
+                      {cat.desc}
+                    </p>
+                  </div>
+                  <div className="text-xs font-mono font-bold text-zinc-400 group-hover:text-zinc-900 flex items-center gap-1">
+                    {cat.count} ARTICLES <ArrowRight size={12} />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : [ "/about", "/contact", "/privacy-policy", "/terms", "/disclaimer" ].includes(currentPath) ? (
+          /* --- LEGAL & INFORMATION STATS PAGES --- */
+          <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12">
+            <article className="markdown-body">
+              {currentPath === "/about" && (
+                <>
+                  <h2>About tech.bmjapps.in</h2>
+                  <p>tech.bmjapps.in is a production-grade publication built for systems engineers, developers, cybersecurity professionals, and artificial intelligence developers.</p>
+                  <p>Our core focus is delivering highly robust, technically complete guides, devoid of fluff or filler. Every code block is validated, every configuration file tested, and every architectural pattern drawn to promote performance and organic growth.</p>
+                  <p>Our system uses a Markdown-based workflow, allowing Bhagyoday Jadhav to push markdown content files and launch tutorials instantly with static optimizations, automatic XML sitemaps, RSS aggregations, and technical SEO schema trees.</p>
+                </>
+              )}
+              {currentPath === "/contact" && (
+                <>
+                  <h2>Contact & Editorial Requests</h2>
+                  <p>Do you have a system design topic, security vulnerability patch, or language compiler deep dive you would like us to analyze? Reach out to our editorial desk.</p>
+                  <div className="border border-zinc-200 dark:border-zinc-800 p-6 rounded-xl bg-zinc-50/50 dark:bg-zinc-900/30 my-6 not-prose space-y-4">
+                    <p className="font-sans text-sm font-bold text-zinc-900 dark:text-white">Principal Contact Details</p>
+                    <ul className="space-y-2 text-sm text-zinc-600 dark:text-zinc-400 font-mono">
+                      <li>📧 Email: <a href="mailto:bmjapps.in@gmail.com" className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline">bmjapps.in@gmail.com</a></li>
+                    </ul>
+                  </div>
+                  <p>We aim to review and respond to technical submissions within 48 business hours.</p>
+                </>
+              )}
+              {currentPath === "/privacy-policy" && (
+                <>
+                  <h2>Privacy Policy</h2>
+                  <p>Your privacy is strictly guarded. tech.bmjapps.in operates as a static technical blog. We do not track users, drop third-party analytics cookies, or sell customer profiles.</p>
+                  <p>If you subscribe to our newsletter, your email address is securely stored on encrypted servers and is strictly used to send you engineering digests. You can opt-out at any time via the disclaimer link in any email footer.</p>
+                </>
+              )}
+              {currentPath === "/terms" && (
+                <>
+                  <h2>Terms of Service</h2>
+                  <p>All tutorials, architectural diagrams, and configuration codes provided on tech.bmjapps.in are open-sourced under standard MIT or Apache 2.0 licensures.</p>
+                  <p>You are free to copy, modify, and distribute our code snippets inside commercial applications with absolute freedom.</p>
+                </>
+              )}
+              {currentPath === "/disclaimer" && (
+                <>
+                  <h2>Disclaimer</h2>
+                  <p>The technical guides and optimization tips offered on tech.bmjapps.in are for educational purposes. Always test your SQL indexes, Docker multi-stage runtimes, and routing scripts inside staging environments before deploying to production workloads.</p>
+                  <p>tech.bmjapps.in and its contributors carry zero liability for database leaks or server downtime resulting from code applications.</p>
+                </>
+              )}
+            </article>
+            <button
+              onClick={() => navigate("/")}
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-zinc-900 dark:text-white hover:text-zinc-500 transition mt-10 cursor-pointer"
+            >
+              <ArrowLeft size={14} /> Back to Dashboard
+            </button>
+          </div>
+        ) : (
+          /* --- HOMEPAGE / DASHBOARD VIEW --- */
+          <div>
+            {/* Hero Grid Block */}
+            <section className="border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/10 py-12 transition-colors">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                {/* Hero Headers */}
+                <div className="max-w-3xl mb-12 space-y-4">
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-medium border border-indigo-200 dark:border-indigo-900/50 bg-indigo-50 dark:bg-indigo-950/20 text-indigo-700 dark:text-indigo-400 shadow-sm shadow-indigo-500/5">
+                    <Sparkles size={12} className="text-indigo-600 dark:text-indigo-400 animate-pulse" />
+                    <span>ENGINEERING JOURNAL</span>
+                  </div>
+                  <h1 className="text-4xl sm:text-5xl md:text-6xl font-sans font-bold tracking-tight text-zinc-900 dark:text-white leading-[1.05]">
+                    Where Software Architects <span className="text-indigo-600 dark:text-indigo-400 font-extrabold">Sharpen Their Craft</span>
+                  </h1>
+                  <p className="text-lg text-zinc-500 dark:text-zinc-400 font-sans max-w-2xl leading-relaxed">
+                    Zero AI slop. Absolute production-ready blueprints, performance indexes, and security audits for modern software engineers.
+                  </p>
+                </div>
+
+                {/* Main Hero: Highlight Featured Post */}
+                {posts.find(p => p.featured) && (
+                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch border border-zinc-200 dark:border-zinc-800 rounded-3xl overflow-hidden bg-white dark:bg-zinc-900/50 shadow-sm">
+                    {/* Cover Photo */}
+                    <div className="lg:col-span-7 aspect-video lg:aspect-auto min-h-[280px] lg:min-h-[400px] bg-zinc-100 dark:bg-zinc-800 overflow-hidden relative">
+                      <img
+                        src={posts.find(p => p.featured)?.featuredImage}
+                        alt="Featured Article"
+                        referrerPolicy="no-referrer"
+                        className="w-full h-full object-cover"
+                      />
+                      <span className="absolute top-4 left-4 px-3 py-1 text-xs font-bold uppercase tracking-wider bg-indigo-600 text-white rounded-lg shadow-md shadow-indigo-600/20 font-mono">
+                        ★ FEATURED GUIDE
+                      </span>
+                    </div>
+
+                    {/* Meta info */}
+                    <div className="lg:col-span-5 p-6 sm:p-8 flex flex-col justify-between">
+                      <div className="space-y-4">
+                        <span className="inline-flex text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 font-mono">
+                          {posts.find(p => p.featured)?.category === "nodejs" ? "Node.js" : posts.find(p => p.featured)?.category === "nextjs" ? "Next.js" : posts.find(p => p.featured)?.category}
+                        </span>
+                        <h2 
+                          onClick={() => navigate(`/${posts.find(p => p.featured)?.category}/${posts.find(p => p.featured)?.slug}`)}
+                          className="text-2xl sm:text-3xl font-sans font-bold tracking-tight text-zinc-900 dark:text-white hover:text-indigo-600 dark:hover:text-indigo-400 cursor-pointer transition-colors leading-tight"
+                        >
+                          {posts.find(p => p.featured)?.title}
+                        </h2>
+                        <p className="text-zinc-500 dark:text-zinc-400 text-sm sm:text-base leading-relaxed">
+                          {posts.find(p => p.featured)?.description}
+                        </p>
+                      </div>
+
+                      <div className="pt-6 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between gap-4">
+                        <div className="flex items-center gap-3">
+                          <div>
+                            <span className="text-xs font-bold text-zinc-900 dark:text-white block">
+                              {posts.find(p => p.featured)?.author}
+                            </span>
+                            <span className="text-[10px] text-zinc-400 block font-mono">
+                              {posts.find(p => p.featured)?.date}
+                            </span>
+                          </div>
+                        </div>
+
+                        <button
+                          onClick={() => navigate(`/${posts.find(p => p.featured)?.category}/${posts.find(p => p.featured)?.slug}`)}
+                          className="inline-flex items-center gap-1 text-sm font-sans font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 dark:hover:text-indigo-300 transition cursor-pointer"
+                        >
+                          Read Blueprint <ArrowRight size={14} />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </section>
+
+            {/* Quick Tech Categories Grid */}
+            <section className="py-12 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="flex items-center justify-between mb-8">
+                <div>
+                  <h2 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-white flex items-center gap-2 select-none">
+                    <span className="w-1.5 h-6 bg-indigo-500 rounded-full"></span>
+                    Topics Directory
+                  </h2>
+                  <p className="text-sm text-zinc-400">Jump directly to your focus stack.</p>
+                </div>
+                <button 
+                  onClick={() => navigate("/categories")}
+                  className="text-xs font-mono font-bold text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 dark:hover:text-indigo-300 flex items-center gap-1 cursor-pointer transition-colors"
+                >
+                  ALL CATEGORIES <ArrowUpRight size={12} />
+                </button>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                {categories.slice(0, 6).map(cat => (
+                  <div
+                    key={cat.slug}
+                    onClick={() => navigate(`/${cat.slug}`)}
+                    className="p-4 border border-zinc-200 dark:border-zinc-800 rounded-xl bg-white dark:bg-zinc-900/50 hover:shadow-lg hover:shadow-indigo-500/5 hover:border-indigo-500/30 cursor-pointer transition-all duration-300 flex items-center gap-3 group"
+                  >
+                    <div className="p-2 bg-zinc-50 dark:bg-zinc-800/80 text-zinc-900 dark:text-white rounded-lg group-hover:bg-indigo-50 dark:group-hover:bg-indigo-950/40 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                      {getCategoryIcon(cat.slug)}
+                    </div>
+                    <div>
+                      <span className="text-xs font-bold block text-zinc-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors capitalize">
+                        {cat.title}
+                      </span>
+                      <span className="text-[10px] font-mono text-zinc-400">
+                        {cat.count} guides
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* Main Post Feed Column + Sidebar */}
+            <section className="py-12 border-t border-zinc-200 dark:border-zinc-800">
+              <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10">
+                {/* Left Side: Post Stream with Filters & Search states */}
+                <div className="lg:col-span-8 space-y-8">
+                  {/* Dynamic Query Filter Bar */}
+                  {(searchQuery || selectedTag || selectedCategory) && (
+                    <div className="flex flex-wrap items-center justify-between gap-4 p-4 border border-indigo-200 dark:border-indigo-950/40 rounded-xl bg-indigo-50/30 dark:bg-indigo-950/10">
+                      <div className="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-300">
+                        <Filter size={16} className="text-indigo-500" />
+                        <span>Filtering by:</span>
+                        {searchQuery && <span className="font-mono bg-indigo-100 dark:bg-indigo-900/40 px-2 py-0.5 rounded text-xs text-indigo-800 dark:text-indigo-300">search: "{searchQuery}"</span>}
+                        {selectedTag && <span className="font-mono bg-indigo-100 dark:bg-indigo-900/40 px-2 py-0.5 rounded text-xs text-indigo-800 dark:text-indigo-300">#{selectedTag}</span>}
+                        {selectedCategory && <span className="font-mono bg-indigo-100 dark:bg-indigo-900/40 px-2 py-0.5 rounded text-xs text-indigo-800 dark:text-indigo-300">category: {selectedCategory}</span>}
+                      </div>
+                      <button
+                        onClick={() => {
+                          setSearchQuery("");
+                          setSelectedTag("");
+                          setSelectedCategory("");
+                        }}
+                        className="text-xs font-mono text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 dark:hover:text-indigo-300 transition-colors uppercase font-bold cursor-pointer"
+                      >
+                        Reset filters [X]
+                      </button>
+                    </div>
+                  )}
+
+                  {/* Feed Header */}
+                  <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-4 select-none">
+                    <h3 className="text-xl font-bold font-sans text-zinc-900 dark:text-white flex items-center gap-2">
+                      <span className="w-1.5 h-5 bg-indigo-500 rounded-full"></span>
+                      {searchQuery ? "Search Results" : "Latest Engineering Publications"}
+                    </h3>
+                    <span className="text-xs font-mono text-zinc-400">{filteredPosts.length} posts found</span>
+                  </div>
+
+                  {/* Post Grid */}
+                  {filteredPosts.length > 0 ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      {filteredPosts.map(post => (
+                        <BlogCard
+                          key={post.slug}
+                          post={post}
+                          onClick={() => navigate(`/${post.category}/${post.slug}`)}
+                          onTagClick={(tag) => {
+                            setSelectedTag(tag);
+                            setSelectedCategory("");
+                            setSearchQuery("");
+                          }}
+                        />
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="text-center py-20 border border-dashed border-zinc-200 dark:border-zinc-800 rounded-2xl">
+                      <BookOpen size={48} className="mx-auto text-zinc-300 dark:text-zinc-700 mb-4" />
+                      <h4 className="text-base font-bold font-sans">No matching publications</h4>
+                      <p className="text-zinc-400 text-xs mt-1">Try resetting search keywords or selecting other categories.</p>
+                      <button
+                        onClick={() => {
+                          setSearchQuery("");
+                          setSelectedTag("");
+                          setSelectedCategory("");
+                        }}
+                        className="mt-4 px-4 py-2 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 rounded-lg text-xs font-bold transition cursor-pointer"
+                      >
+                        Reset All Filters
+                      </button>
+                    </div>
+                  )}
+                </div>
+
+                {/* Right Side: Editorial Widgets / Curated Learning Paths */}
+                <div className="lg:col-span-4 space-y-8 self-start">
+                  {/* Curated Learning Paths */}
+                  <div className="border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 bg-white dark:bg-zinc-900/50 space-y-4">
+                    <div className="flex items-center gap-2 mb-2 select-none">
+                      <span className="w-1 h-4 bg-indigo-500 rounded-full"></span>
+                      <h3 className="text-base font-bold font-sans text-zinc-900 dark:text-white">
+                        Learning Paths
+                      </h3>
+                    </div>
+                    <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-normal">
+                      Structured curricula to take you from hello-world entry to battle-tested production delivery.
+                    </p>
+
+                    <div className="space-y-3 pt-2">
+                      {[
+                        { title: "Learn Node.js Deeply", cat: "nodejs", desc: "Event loop phases, streams, and C++ bindings.", icon: <Server size={14} /> },
+                        { title: "Master Next.js 15 App Router", cat: "nextjs", desc: "Async parameters, edge caches, and layouts.", icon: <Layers size={14} /> },
+                        { title: "React 19 Complete Framework", cat: "react", desc: "The compiler, actions hooks, and server modules.", icon: <Code size={14} /> },
+                        { title: "DevOps & Production Security", cat: "devops", desc: "Alpine containers, non-root runtimes, and healthchecks.", icon: <Terminal size={14} /> }
+                      ].map((path) => (
+                        <div 
+                          key={path.title}
+                          onClick={() => {
+                            setSelectedCategory(path.cat);
+                            setSearchQuery("");
+                            setSelectedTag("");
+                            window.scrollTo({ top: 500, behavior: "smooth" });
+                          }}
+                          className="p-3 border border-zinc-100 dark:border-zinc-800 rounded-lg hover:bg-indigo-50/40 dark:hover:bg-indigo-950/20 hover:border-indigo-500/20 cursor-pointer transition flex items-start gap-2.5 group"
+                        >
+                          <div className="text-zinc-900 dark:text-zinc-100 mt-0.5 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">{path.icon}</div>
+                          <div>
+                            <span className="text-xs font-bold block text-zinc-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors leading-tight">
+                              {path.title}
+                            </span>
+                            <span className="text-[10px] text-zinc-400 block mt-0.5">
+                              {path.desc}
+                            </span>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Hot Tags Widget */}
+                  <div className="border border-zinc-200 dark:border-zinc-800 rounded-2xl p-5 bg-white dark:bg-zinc-900/50 space-y-3">
+                    <h3 className="text-sm font-bold font-sans text-zinc-900 dark:text-white uppercase tracking-wider flex items-center gap-1.5 select-none">
+                      <span className="w-1 h-3.5 bg-indigo-500 rounded-full"></span>
+                      Popular Tech Tags
+                    </h3>
+                    <div className="flex flex-wrap gap-1.5 pt-2">
+                      {[ "nodejs", "javascript", "backend", "nextjs", "react", "frontend", "cybersecurity", "owasp", "ai", "typescript", "postgres", "databases", "docker", "devops", "system-design", "architecture", "scalability" ].map(tag => (
+                        <button
+                          key={tag}
+                          onClick={() => {
+                            setSelectedTag(tag);
+                            setSelectedCategory("");
+                            setSearchQuery("");
+                            window.scrollTo({ top: 500, behavior: "smooth" });
+                          }}
+                          className={`text-xs font-mono px-2.5 py-1 rounded-lg transition cursor-pointer border ${
+                            selectedTag === tag 
+                              ? "bg-indigo-600 border-indigo-600 text-white dark:bg-indigo-600 dark:text-white font-bold" 
+                              : "bg-zinc-100 hover:bg-indigo-50 dark:bg-zinc-800/50 dark:hover:bg-indigo-950/40 text-zinc-600 dark:text-zinc-400 hover:text-indigo-600 dark:hover:text-indigo-400 border-transparent dark:hover:border-indigo-500/20"
+                          }`}
+                        >
+                          #{tag}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Sponsor Ad Placeholder AdSense Ready */}
+                  <div className="border-2 border-dashed border-zinc-200 dark:border-zinc-800 hover:border-indigo-500/20 rounded-2xl p-6 text-center select-none bg-zinc-50/50 dark:bg-zinc-900/10 space-y-1 transition-colors duration-200">
+                    <span className="text-[10px] font-mono font-bold text-indigo-600 dark:text-indigo-400 block tracking-widest uppercase">SPONSOR INTERNET PLACEMENT</span>
+                    <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-normal max-w-[200px] mx-auto pt-2">
+                      High-fidelity, Core Web Vitals compliant Ad banner. Zero cumulative layout shifts.
+                    </p>
+                    <div className="w-full h-32 bg-zinc-100 dark:bg-zinc-800 rounded-lg flex items-center justify-center text-[10px] text-zinc-400 font-mono border border-zinc-200 dark:border-zinc-700">
+                      AdSense Placeholder (Responsive 300x250)
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Dynamic JSON-LD Structured Data Schema for Search Engines */}
+              <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{
+                  __html: JSON.stringify({
+                    "@context": "https://schema.org",
+                    "@type": "FAQPage",
+                    "mainEntity": FAQS.map(faq => ({
+                      "@type": "Question",
+                      "name": faq.question,
+                      "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": faq.answer
+                      }
+                    }))
+                  })
+                }}
+              />
+
+              {/* FAQ Accordion Section for SEO & UX */}
+              <div className="mt-16 border border-zinc-200 dark:border-zinc-800/80 rounded-2xl p-6 sm:p-8 bg-white dark:bg-zinc-900/40 shadow-sm shadow-zinc-100/10 dark:shadow-none">
+                <div className="max-w-3xl mb-8">
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-medium border border-indigo-200 dark:border-indigo-900/50 bg-indigo-50 dark:bg-indigo-950/20 text-indigo-700 dark:text-indigo-400 shadow-sm shadow-indigo-500/5 mb-3">
+                    <Globe size={12} className="text-indigo-600 dark:text-indigo-400" />
+                    <span>TECHNICAL FAQ</span>
+                  </div>
+                  <h2 className="text-2xl font-bold tracking-tight text-zinc-900 dark:text-white flex items-center gap-2">
+                    <span className="w-1.5 h-6 bg-indigo-500 rounded-full"></span>
+                    Frequently Asked Questions
+                  </h2>
+                  <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-2">
+                    Common inquiries about tech.bmjapps.in tutorials, licensing, technical stacks, and organic editorial standards.
+                  </p>
+                </div>
+
+                <div className="space-y-4 max-w-4xl">
+                  {FAQS.map((faq, idx) => {
+                    const isOpen = openFaqIndex === idx;
+                    return (
+                      <div 
+                        key={idx} 
+                        className="border border-zinc-200/60 dark:border-zinc-800/80 rounded-xl overflow-hidden bg-zinc-50/50 dark:bg-zinc-900/20 hover:border-indigo-500/20 dark:hover:border-indigo-500/10 transition-all duration-200"
+                      >
+                        <button
+                          onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
+                          className="w-full flex items-center justify-between p-5 text-left font-sans font-semibold text-sm sm:text-base text-zinc-900 dark:text-white hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors cursor-pointer select-none"
+                        >
+                          <span>{faq.question}</span>
+                          <ChevronDown 
+                            size={18} 
+                            className={`text-zinc-400 dark:text-zinc-500 transition-transform duration-200 ${isOpen ? "rotate-180 text-indigo-500 dark:text-indigo-400" : ""}`} 
+                          />
+                        </button>
+                        <div 
+                          className={`transition-all duration-200 ease-in-out overflow-hidden ${
+                            isOpen ? "max-h-[500px] border-t border-zinc-100 dark:border-zinc-800" : "max-h-0"
+                          }`}
+                        >
+                          <div className="p-5 text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed font-sans bg-white/50 dark:bg-zinc-950/20">
+                            {faq.answer}
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </section>
+          </div>
+        )}
+      </main>
+
+      {/* Footer */}
+      <Footer onNavigate={navigate} />
+    </div>
+  );
+}
