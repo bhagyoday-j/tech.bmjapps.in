@@ -73,7 +73,7 @@ let cachedPosts: Post[] = [];
 // Load and parse all Markdown files from content folders
 function loadPosts(): Post[] {
   const posts: Post[] = [];
-  const contentDir = path.join(__dirname, "content");
+  const contentDir = path.join(__dirname, "public", "content");
 
   if (!fs.existsSync(contentDir)) {
     fs.mkdirSync(contentDir, { recursive: true });
