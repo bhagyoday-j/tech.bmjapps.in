@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import { Terminal, Mail, Github, Twitter, Heart } from "lucide-react";
 
 interface FooterProps {
@@ -6,41 +6,12 @@ interface FooterProps {
 }
 
 export default function Footer({ onNavigate }: FooterProps) {
-  const [email, setEmail] = useState("");
-  const [status, setStatus] = useState<{ type: "idle" | "loading" | "success" | "error"; message: string }>({
-    type: "idle",
-    message: ""
-  });
-
-  const handleSubscribe = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email) return;
-
-    setStatus({ type: "loading", message: "" });
-    try {
-      const res = await fetch("/api/newsletter/subscribe", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email })
-      });
-      const data = await res.json();
-      if (res.ok) {
-        setStatus({ type: "success", message: data.message });
-        setEmail("");
-      } else {
-        setStatus({ type: "error", message: data.error || "Subscription failed." });
-      }
-    } catch (err) {
-      setStatus({ type: "error", message: "Network connection error." });
-    }
-  };
-
   const currentYear = new Date().getFullYear();
 
   return (
     <footer id="app-footer" className="bg-zinc-50 dark:bg-zinc-950 border-t border-zinc-200 dark:border-zinc-800 transition-colors duration-200">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {/* Logo and Pitch */}
           <div className="col-span-1 md:col-span-1 space-y-4">
             <div className="flex items-center gap-2 cursor-pointer" onClick={() => onNavigate("/")}>
@@ -55,12 +26,6 @@ export default function Footer({ onNavigate }: FooterProps) {
               An engineering-first, high-performance blog dedicated to sharing scalable architectures, compiler updates, cybersecurity hardening guides, and modern dev stacks.
             </p>
             <div className="flex space-x-3 text-zinc-400 dark:text-zinc-500">
-              <a href="https://github.com/bmjapps" target="_blank" rel="noopener noreferrer" className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
-                <Github size={18} />
-              </a>
-              <a href="https://twitter.com/bmjapps" target="_blank" rel="noopener noreferrer" className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
-                <Twitter size={18} />
-              </a>
               <a href="mailto:bmjapps.in@gmail.com" className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
                 <Mail size={18} />
               </a>
@@ -97,13 +62,10 @@ export default function Footer({ onNavigate }: FooterProps) {
               {[
                 { name: "About Author", path: "/about" },
                 { name: "Contact & Feedbacks", path: "/contact" },
-                { name: "Sitemap index", path: "/sitemap.xml", external: true },
-                { name: "RSS Syndicate Feed", path: "/feed.xml", external: true },
+                
                 { name: "Privacy Policy", path: "/privacy-policy" },
                 { name: "Terms of Service", path: "/terms" },
-                { name: "Disclaimer policy", path: "/disclaimer" },
-                { name: "404 Error Page (Test)", path: "/simulated-404-error-page-test" },
-                { name: "500 Server Error (Test)", path: "/500" }
+                { name: "Disclaimer policy", path: "/disclaimer" }
               ].map((link) => (
                 <li key={link.name}>
                   {link.external ? (
@@ -126,39 +88,6 @@ export default function Footer({ onNavigate }: FooterProps) {
                 </li>
               ))}
             </ul>
-          </div>
-
-          {/* Newsletter Box */}
-          <div className="space-y-4">
-            <h3 className="text-sm font-semibold text-zinc-900 dark:text-white uppercase tracking-wider flex items-center gap-1.5">
-              <span className="w-1 h-3.5 bg-indigo-500 rounded-full"></span>
-              Newsletter
-            </h3>
-            <p className="text-sm text-zinc-500 dark:text-zinc-400">
-              Get raw engineering guidelines, system design summaries, and security tips directly to your inbox. No spam.
-            </p>
-            <form onSubmit={handleSubscribe} className="space-y-2">
-              <input
-                type="email"
-                placeholder="developer@workplace.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                className="w-full px-3 py-2 text-sm border border-zinc-300 dark:border-zinc-700 rounded-md bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none focus:ring-1 focus:ring-indigo-500"
-              />
-              <button
-                type="submit"
-                disabled={status.type === "loading"}
-                className="w-full px-3 py-2 text-sm bg-indigo-600 hover:bg-indigo-500 text-white rounded-md font-semibold transition cursor-pointer disabled:opacity-50 shadow-sm shadow-indigo-600/10"
-              >
-                {status.type === "loading" ? "Subscribing..." : "Subscribe"}
-              </button>
-              {status.message && (
-                <p className={`text-xs ${status.type === "success" ? "text-green-600" : "text-red-600"}`}>
-                  {status.message}
-                </p>
-              )}
-            </form>
           </div>
         </div>
 

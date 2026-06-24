@@ -55,8 +55,6 @@ export default function App() {
 
   const [headings, setHeadings] = useState<{ id: string; text: string; level: number }[]>([]);
   const [activeHeadingId, setActiveHeadingId] = useState("");
-  const [newsletterStatus, setNewsletterStatus] = useState<"idle" | "loading" | "success">("idle");
-  const [newsletterEmail, setNewsletterEmail] = useState("");
   const [copiedLink, setCopiedLink] = useState(false);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
   const [errorSearch, setErrorSearch] = useState("");
@@ -572,25 +570,6 @@ export default function App() {
     navigator.clipboard.writeText(window.location.href);
     setCopiedLink(true);
     setTimeout(() => setCopiedLink(false), 2000);
-  };
-
-  const handleSubNewsletter = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newsletterEmail) return;
-    setNewsletterStatus("loading");
-    
-    fetch("/api/newsletter/subscribe", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: newsletterEmail })
-    }).then(res => {
-      if (res.ok) {
-        setNewsletterStatus("success");
-        setNewsletterEmail("");
-      } else {
-        setNewsletterStatus("idle");
-      }
-    }).catch(() => setNewsletterStatus("idle"));
   };
 
   // Get active category icon
