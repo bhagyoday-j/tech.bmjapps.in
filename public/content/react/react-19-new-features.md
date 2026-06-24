@@ -5,7 +5,7 @@ category: "react"
 date: "2026-06-20"
 updated: "2026-06-24"
 author: "Bhagyoday Jadhav"
-featuredImage: "https://images.unsplash.com/photo-1633356122544-f134324a6cee?auto=format&fit=crop&q=80&w=1200"
+featuredImage: "/images/default.png"
 tags:
   - react
   - javascript

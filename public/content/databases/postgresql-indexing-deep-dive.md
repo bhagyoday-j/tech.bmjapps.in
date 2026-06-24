@@ -5,7 +5,7 @@ category: "databases"
 date: "2026-06-15"
 updated: "2026-06-24"
 author: "Bhagyoday Jadhav"
-featuredImage: "https://images.unsplash.com/photo-1544383835-bda2bc66a55d?auto=format&fit=crop&q=80&w=1200"
+featuredImage: "/images/default.png"
 tags:
   - postgresql
   - databases

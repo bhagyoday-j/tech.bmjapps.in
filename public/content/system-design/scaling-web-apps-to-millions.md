@@ -5,7 +5,7 @@ category: "system-design"
 date: "2026-06-05"
 updated: "2026-06-24"
 author: "Bhagyoday Jadhav"
-featuredImage: "https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&q=80&w=1200"
+featuredImage: "/images/default.png"
 tags:
   - system-design
   - architecture

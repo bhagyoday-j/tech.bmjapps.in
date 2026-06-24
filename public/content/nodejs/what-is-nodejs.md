@@ -5,7 +5,7 @@ category: "nodejs"
 date: "2026-06-24"
 updated: "2026-06-24"
 author: "Bhagyoday Jadhav"
-featuredImage: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&q=80&w=1200"
+featuredImage: "/images/default.png"
 tags:
   - nodejs
   - javascript

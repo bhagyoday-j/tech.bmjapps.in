@@ -5,7 +5,7 @@ category: "nextjs"
 date: "2026-06-24"
 updated: "2026-06-24"
 author: "Bhagyoday Jadhav"
-featuredImage: "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&q=80&w=1200"
+featuredImage: "/images/default.png"
 tags:
   - nextjs
   - react
