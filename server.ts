@@ -4,6 +4,7 @@ import fs from "fs";
 import matter from "gray-matter";
 import { marked } from "marked";
 import { createServer as createViteServer } from "vite";
+import compression from "compression";
 
 interface Post {
   slug: string;
@@ -24,6 +25,9 @@ interface Post {
 const app = express();
 const PORT = 3000;
 const __dirname = path.resolve();
+
+// Performance: Enable gzip compression
+app.use(compression());
 
 // Parse body json
 app.use(express.json());
@@ -391,7 +395,28 @@ async function start() {
     app.use(vite.middlewares);
   } else {
     const distPath = path.join(__dirname, "dist");
-    app.use(express.static(distPath));
+    
+    // Security: Add HTTP headers
+    app.use((req, res, next) => {
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.setHeader('X-Frame-Options', 'DENY');
+      res.setHeader('X-XSS-Protection', '1; mode=block');
+      res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+      next();
+    });
+
+    // Performance: Set cache headers for static assets
+    app.use(express.static(distPath, {
+      maxAge: '1y',
+      immutable: true,
+      setHeaders: (res, filePath) => {
+        // Don't cache HTML files
+        if (filePath.endsWith('.html')) {
+          res.setHeader('Cache-Control', 'no-cache');
+        }
+      }
+    }));
+    
     app.get("*", (req, res) => {
       res.sendFile(path.join(distPath, "index.html"));
     });
