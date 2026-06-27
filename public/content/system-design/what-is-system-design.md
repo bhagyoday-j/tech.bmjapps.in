@@ -5,7 +5,7 @@ category: "system-design"
 date: "2026-06-24"
 updated: "2026-06-24"
 author: "Bhagyoday Jadhav"
-featuredImage: "/images/default.png"
+featuredImage: "/images/system-design/lms/lld.png"
 tags:
   - system-design
   - software-architecture
