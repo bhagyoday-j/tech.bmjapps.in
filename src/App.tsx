@@ -1399,15 +1399,7 @@ export default function App() {
                   </div>
 
                   {/* Sponsor Ad Placeholder AdSense Ready */}
-                  <div className="border-2 border-dashed border-zinc-200 dark:border-zinc-800 hover:border-indigo-500/20 rounded-2xl p-6 text-center select-none bg-zinc-50/50 dark:bg-zinc-900/10 space-y-1 transition-colors duration-200">
-                    <span className="text-[10px] font-mono font-bold text-indigo-600 dark:text-indigo-400 block tracking-widest uppercase">SPONSOR INTERNET PLACEMENT</span>
-                    <p className="text-xs text-zinc-500 dark:text-zinc-400 leading-normal max-w-[200px] mx-auto pt-2">
-                      High-fidelity, Core Web Vitals compliant Ad banner. Zero cumulative layout shifts.
-                    </p>
-                    <div className="w-full h-32 bg-zinc-100 dark:bg-zinc-800 rounded-lg flex items-center justify-center text-[10px] text-zinc-400 font-mono border border-zinc-200 dark:border-zinc-700">
-                      AdSense Placeholder (Responsive 300x250)
-                    </div>
-                  </div>
+                 
                 </div>
               </div>
 
