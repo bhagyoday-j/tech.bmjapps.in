@@ -851,6 +851,11 @@ export default function App() {
 
             {/* Featured Image */}
             <div className="w-full aspect-video md:max-h-[480px] rounded-2xl overflow-hidden mb-10 shadow-md">
+              <a
+                href={activePost.featuredImage}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
               <img
                 src={activePost.featuredImage}
                 alt={activePost.title}
@@ -858,6 +863,7 @@ export default function App() {
                 className="w-full h-full object-cover"
                 onError={(e) => { (e.target as HTMLImageElement).src = "https://images.unsplash.com/photo-1542831371-29b0f74f9713?auto=format&fit=crop&q=80&w=1200"; }}
               />
+              </a>
             </div>
 
             {/* Content Sidebar Layout */}
