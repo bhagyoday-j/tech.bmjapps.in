@@ -3,13 +3,17 @@ import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
 
-// Register service worker for PWA
-if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
+// Register the service worker for PWA support (HTTPS and localhost).
+const canRegisterServiceWorker =
+  'serviceWorker' in navigator &&
+  (window.location.protocol === 'https:' ||
+    window.location.hostname === 'localhost' ||
+    window.location.hostname === '127.0.0.1');
+
+if (canRegisterServiceWorker) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js')
-      .then((registration) => {
-        console.log('ServiceWorker registration successful');
-      })
+    navigator.serviceWorker
+      .register('/sw.js')
       .catch((error) => {
         console.log('ServiceWorker registration failed:', error);
       });

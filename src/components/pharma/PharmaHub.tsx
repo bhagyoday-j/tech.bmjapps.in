@@ -15,6 +15,7 @@ import {
   Syringe,
 } from "lucide-react";
 import { Post } from "../../types";
+import { trackEvent } from "../../lib/analytics";
 
 interface PharmaHubProps {
   posts: Post[];
@@ -137,6 +138,7 @@ export default function PharmaHub({ posts, onNavigate }: PharmaHubProps) {
         body: JSON.stringify({ email: email.trim() }),
       });
       if (!res.ok) throw new Error("subscribe failed");
+      trackEvent("newsletter_subscribe", { section: "pharma" });
       setSubscribeState("done");
       setEmail("");
     } catch {

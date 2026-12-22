@@ -10,6 +10,7 @@ import {
   Upload,
 } from "lucide-react";
 import { analyzeConeImage, ConeAnalysisResult } from "../../lib/api";
+import { trackEvent } from "../../lib/analytics";
 
 interface ConeAngleCalculatorProps {
   onNavigate: (path: string) => void;
@@ -98,6 +99,7 @@ export default function ConeAngleCalculator({ onNavigate }: ConeAngleCalculatorP
     setError("");
     if (streamRef.current) {
       stopCamera();
+      trackEvent("calculator_camera", { action: "stop" });
       return;
     }
 
@@ -118,8 +120,10 @@ export default function ConeAngleCalculator({ onNavigate }: ConeAngleCalculatorP
         };
       }
       setCameraOn(true);
+      trackEvent("calculator_camera", { action: "start" });
     } catch (err) {
       console.error("Error accessing camera:", err);
+      trackEvent("calculator_camera", { action: "error" });
       setError("Could not access the camera. Check the browser permission and try again.");
     }
   };
@@ -130,9 +134,11 @@ export default function ConeAngleCalculator({ onNavigate }: ConeAngleCalculatorP
     try {
       const data = await analyzeConeImage(imageBlob, calibration.trim() || "1.0");
       setResult(data);
+      trackEvent("calculator_analysis", { status: "success" });
     } catch (err) {
       const message = err instanceof Error ? err.message : "Analysis failed";
       setError(`Analysis failed: ${message}`);
+      trackEvent("calculator_analysis", { status: "error" });
     } finally {
       setIsAnalyzing(false);
     }
@@ -164,6 +170,7 @@ export default function ConeAngleCalculator({ onNavigate }: ConeAngleCalculatorP
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
+      trackEvent("calculator_upload", { file_type: file.type || "unknown" });
       sendImageForAnalysis(file);
     }
     // Allow the same file to be selected again.

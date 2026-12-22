@@ -14,6 +14,7 @@ import PharmaHub from "./components/pharma/PharmaHub";
 import PharmaArticle from "./components/pharma/PharmaArticle";
 import ConeAngleCalculator from "./components/pharma/ConeAngleCalculator";
 import ProfessorProfile from "./components/pharma/ProfessorProfile";
+import { trackEvent, trackPageView } from "./lib/analytics";
 
 const FAQS = [
   {
@@ -95,10 +96,16 @@ export default function App() {
   const handleErrSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (errorSearch.trim()) {
+      trackEvent("search", { search_term: errorSearch.trim(), source: "404" });
       setSearchQuery(errorSearch);
       navigate("/");
     }
   };
+
+  // Google Analytics: send a page view on first load and every route change.
+  useEffect(() => {
+    trackPageView(currentPath);
+  }, [currentPath]);
 
   // Synchronize Dark Mode Class on DocumentElement
   useEffect(() => {
@@ -618,6 +625,7 @@ export default function App() {
 
   const handleCopyLink = () => {
     navigator.clipboard.writeText(window.location.href);
+    trackEvent("share", { method: "copy_link", content_path: currentPath });
     setCopiedLink(true);
     setTimeout(() => setCopiedLink(false), 2000);
   };
@@ -700,6 +708,7 @@ export default function App() {
         currentPath={currentPath}
         onNavigate={navigate}
         onSearch={(q) => {
+          trackEvent("search", { search_term: q, source: "navbar" });
           setSearchQuery(q);
           setSelectedCategory("");
           setSelectedTag("");
@@ -738,7 +747,7 @@ export default function App() {
             </div>
 
             {/* Terminal log output */}
-            <div className="max-w-2xl mx-auto text-left rounded-[12px] border border-sentry-hairline bg-sentry-night p-5 overflow-hidden font-code text-[12px] text-sentry-muted">
+            <div className="max-w-2xl mx-auto text-left rounded-[12px] border border-sentry-hairline bg-sentry-night p-5 overflow-x-auto font-code text-[12px] text-sentry-muted">
               <div className="flex items-center justify-between border-b border-sentry-hairline pb-2.5 mb-3 text-[10px] uppercase font-semibold text-sentry-muted tracking-[0.25px]">
                 <span>Console Stack Trace</span>
                 <span className="text-sentry-pink animate-pulse">● Critical_Error</span>
@@ -962,7 +971,10 @@ export default function App() {
                   </h4>
                   <div className="flex gap-2">
                     <button
-                      onClick={() => window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(activePost.title)}&url=${encodeURIComponent(window.location.href)}`)}
+                      onClick={() => {
+                        trackEvent("share", { method: "twitter", content_path: currentPath });
+                        window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(activePost.title)}&url=${encodeURIComponent(window.location.href)}`);
+                      }}
                       className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 border border-sentry-cloud dark:border-sentry-hairline hover:bg-zinc-100 dark:hover:bg-sentry-faint rounded-[8px] text-[13px] font-medium text-zinc-600 dark:text-sentry-muted transition cursor-pointer"
                     >
                       <Twitter size={14} />
