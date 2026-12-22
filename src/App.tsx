@@ -12,6 +12,7 @@ import Footer from "./components/Footer";
 import BlogCard from "./components/BlogCard";
 import PharmaHub from "./components/pharma/PharmaHub";
 import PharmaArticle from "./components/pharma/PharmaArticle";
+import ConeAngleCalculator from "./components/pharma/ConeAngleCalculator";
 
 const FAQS = [
   {
@@ -167,8 +168,11 @@ export default function App() {
   useEffect(() => {
     const segments = currentPath.split("/").filter(Boolean);
     
+    // The calculator is a static tool page, not an article.
+    const isCalculatorPath = currentPath === "/pharma/cone-angle-calculator";
+
     // Check if matching /[category]/[slug]
-    if (segments.length === 2 && segments[0] !== "categories") {
+    if (segments.length === 2 && segments[0] !== "categories" && !isCalculatorPath) {
       const [category, slug] = segments;
       const fetchFullPost = async () => {
         setLoading(true);
@@ -254,7 +258,12 @@ export default function App() {
 
     const isSpecial = (s: string) => [ "categories", "about", "contact", "privacy-policy", "terms", "disclaimer" ].includes(s);
 
-    if (currentPath === "/500") {
+    if (currentPath === "/pharma/cone-angle-calculator") {
+      title = "Angle of Repose Calculator | tech.bmjapps.in Pharma & Healthcare";
+      description = "Measure the angle of repose of a powder cone from a camera image or photo. Get the cone angle, height, and diameter from the analysis server.";
+      keywords = "angle of repose calculator, powder cone angle, powder flow, pharmaceutical powder, cone angle, pharma tools";
+      ogImage = "https://tech.bmjapps.in/images/pharma/clinical-pharmacy.svg";
+    } else if (currentPath === "/500") {
       title = "500 Core Engine Interrupted | tech.bmjapps.in Runtime Error";
       description = "The requested core node encountered an unhandled runtime exception or stack overflow error.";
     } else if (segments.length === 1) {
@@ -607,6 +616,7 @@ export default function App() {
   // Category Pages /:category
   const segments = currentPath.split("/").filter(Boolean);
   const isCategoryPage = segments.length === 1 && ![ "categories", "about", "contact", "privacy-policy", "terms", "disclaimer", "500", "pharma" ].includes(segments[0]);
+  const isCalculatorPath = currentPath === "/pharma/cone-angle-calculator";
   const activeCategorySlug = isCategoryPage ? segments[0] : "";
   const activeCategoryMeta = categories.find(c => c.slug === activeCategorySlug);
 
@@ -626,7 +636,7 @@ export default function App() {
     } else if (segments.length === 2) {
       const [cat, slug] = segments;
       const isSpecialCategory = ["categories"].includes(cat);
-      if (isSpecialCategory || !activePost) {
+      if (!isCalculatorPath && (isSpecialCategory || !activePost)) {
         is404 = true;
       }
     } else {
@@ -817,6 +827,8 @@ export default function App() {
               posts={posts.filter((p) => p.category === "pharma")}
               onNavigate={navigate}
             />
+          ) : isCalculatorPath ? (
+            <ConeAngleCalculator onNavigate={navigate} />
           ) : activePost ? (
             <PharmaArticle
               post={activePost}

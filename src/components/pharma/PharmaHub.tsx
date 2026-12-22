@@ -3,6 +3,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   Calendar,
+  Calculator,
   Check,
   ChevronRight,
   ClipboardCheck,
@@ -350,6 +351,33 @@ export default function PharmaHub({ posts, onNavigate }: PharmaHubProps) {
                 </button>
               );
             })}
+          </div>
+
+          {/* Interactive tool card */}
+          <div className="mt-6 rounded-[24px] bg-wise-ink text-wise-sage p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+            <div className="flex items-start gap-4">
+              <div className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-wise-green text-wise-ink">
+                <Calculator size={22} />
+              </div>
+              <div>
+                <div className="inline-flex items-center gap-2 rounded-full bg-wise-ink-deep px-3 py-1 text-[10px] font-semibold tracking-[0.12em] uppercase text-wise-green mb-2">
+                  Interactive tool
+                </div>
+                <h3 className="font-display font-black tracking-[-0.02em] text-xl sm:text-2xl text-wise-green">
+                  Angle of Repose Calculator
+                </h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-wise-sage/85 max-w-xl">
+                  Use your camera or upload a photo to measure a powder cone angle, height, and diameter.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate("/pharma/cone-angle-calculator")}
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-[24px] bg-wise-green px-6 py-3 text-base font-semibold text-wise-ink hover:bg-wise-green-active active:scale-[0.98] transition-all cursor-pointer min-h-[48px]"
+            >
+              Open calculator <ArrowRight size={18} />
+            </button>
           </div>
         </div>
       </section>

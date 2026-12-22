@@ -318,6 +318,15 @@ app.get("/sitemap.xml", (req, res) => {
     <priority>0.3</priority>
   </url>`;
 
+  // Pharma tools
+  xml += `
+  <url>
+    <loc>${siteUrl}/pharma/cone-angle-calculator</loc>
+    <lastmod>${now}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>`;
+
   // Categories sitemap
   CATEGORIES.forEach((cat) => {
     xml += `
