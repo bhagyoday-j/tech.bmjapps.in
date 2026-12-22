@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 230" fill="none">
+  <!-- Sentry-style sticker mascot: a friendly traffic cone -->
+  <g stroke="#150f23" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+    <!-- base shadow -->
+    <ellipse cx="100" cy="208" rx="78" ry="14" fill="#150f23" stroke="none" opacity="0.35"/>
+    <!-- cone body -->
+    <path d="M100 24 L160 188 H40 Z" fill="#c2ef4e"/>
+    <!-- pink stripe -->
+    <path d="M76 96 L124 96 L138 134 L62 134 Z" fill="#fa7faa"/>
+    <!-- eyes -->
+    <circle cx="86" cy="70" r="8" fill="#150f23" stroke="none"/>
+    <circle cx="114" cy="70" r="8" fill="#150f23" stroke="none"/>
+    <!-- smile -->
+    <path d="M84 84 Q100 98 116 84" fill="none" stroke="#150f23" stroke-width="6"/>
+    <!-- base -->
+    <rect x="26" y="186" width="148" height="24" rx="12" fill="#1f1633"/>
+    <!-- little sparkle stars -->
+    <path d="M168 34 L174 48 L188 54 L174 60 L168 74 L162 60 L148 54 L162 48 Z" fill="#fa7faa" stroke-width="5"/>
+    <path d="M26 26 L30 36 L40 40 L30 44 L26 54 L22 44 L12 40 L22 36 Z" fill="#c2ef4e" stroke-width="5"/>
+  </g>
+</svg>

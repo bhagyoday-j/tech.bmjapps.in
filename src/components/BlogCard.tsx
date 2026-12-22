@@ -11,33 +11,31 @@ interface BlogCardProps {
 
 export default function BlogCard({ post, onClick, onTagClick }: BlogCardProps) {
   return (
-    <article 
-      className="group flex flex-col bg-white dark:bg-zinc-900/50 border border-zinc-200 dark:border-zinc-800 rounded-xl overflow-hidden hover:shadow-xl hover:shadow-indigo-500/5 hover:-translate-y-1 transition-all duration-300"
-    >
-      {/* Featured Image Container */}
-      <div className="relative aspect-video w-full overflow-hidden bg-zinc-100 dark:bg-zinc-800 cursor-pointer" onClick={onClick}>
+    <article className="group flex flex-col bg-white dark:bg-sentry-ink border border-sentry-cloud dark:border-sentry-hairline rounded-[12px] overflow-hidden hover:border-sentry-violet-mid dark:hover:border-sentry-violet-mid transition-colors duration-200">
+      {/* Featured image */}
+      <div
+        className="relative aspect-video w-full overflow-hidden bg-sentry-faint cursor-pointer"
+        onClick={onClick}
+      >
         <img
           src={post.featuredImage}
           alt={post.title}
           referrerPolicy="no-referrer"
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
           loading="lazy"
         />
-        {/* Category Pill floating */}
-        <span 
-          className="absolute top-3 left-3 px-2.5 py-1 text-xs font-bold uppercase tracking-wider bg-indigo-600 text-white rounded-md shadow-md shadow-indigo-600/20"
-        >
+        <span className="absolute top-3 left-3 px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.25px] bg-sentry-night text-white rounded-[4px] font-ui">
           {post.category === "nodejs" ? "Node.js" : post.category === "nextjs" ? "Next.js" : post.category}
         </span>
       </div>
 
-      {/* Content Space */}
+      {/* Content */}
       <div className="flex-1 p-5 flex flex-col justify-between">
         <div className="space-y-3">
           {/* Metadata */}
-          <div className="flex items-center gap-4 text-xs font-mono text-zinc-500 dark:text-zinc-400">
+          <div className="flex items-center gap-4 text-[11px] uppercase tracking-[0.25px] font-code text-zinc-500 dark:text-sentry-muted">
             <span className="flex items-center gap-1">
-              <Calendar size={13} />
+              <Calendar size={12} />
               {new Date(post.date).toLocaleDateString("en-US", {
                 month: "short",
                 day: "numeric",
@@ -45,47 +43,47 @@ export default function BlogCard({ post, onClick, onTagClick }: BlogCardProps) {
               })}
             </span>
             <span className="flex items-center gap-1">
-              <Clock size={13} />
+              <Clock size={12} />
               {post.readingTime} min read
             </span>
           </div>
 
-          {/* Heading */}
-          <h3 
-            className="text-lg font-sans font-bold tracking-tight text-zinc-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors line-clamp-2 cursor-pointer"
+          {/* Title */}
+          <h3
+            className="font-ui text-lg font-semibold tracking-[-0.01em] leading-snug text-sentry-ink dark:text-white group-hover:text-sentry-violet-deep dark:group-hover:text-sentry-lime transition-colors line-clamp-2 cursor-pointer"
             onClick={onClick}
           >
             {post.title}
           </h3>
 
-          {/* Short description */}
-          <p className="text-sm text-zinc-500 dark:text-zinc-400 line-clamp-3 leading-relaxed">
+          {/* Description */}
+          <p className="text-sm text-zinc-600 dark:text-sentry-muted line-clamp-3 leading-[1.65]">
             {post.description}
           </p>
         </div>
 
-        {/* Footer info: tags & CTA */}
-        <div className="mt-5 pt-4 border-t border-zinc-100 dark:border-zinc-800 space-y-3">
-          {/* Tags */}
+        {/* Footer */}
+        <div className="mt-5 pt-4 border-t border-sentry-cloud dark:border-sentry-hairline space-y-3">
           <div className="flex flex-wrap gap-1.5">
             {post.tags.slice(0, 3).map((tag) => (
               <button
                 key={tag}
+                type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   if (onTagClick) onTagClick(tag);
                 }}
-                className="text-xs font-mono px-2 py-0.5 bg-zinc-100 hover:bg-indigo-100 dark:bg-zinc-800/50 dark:hover:bg-indigo-950/40 text-zinc-600 dark:text-zinc-400 hover:text-indigo-600 dark:hover:text-indigo-400 rounded-md transition cursor-pointer border border-transparent dark:hover:border-indigo-500/30"
+                className="font-code text-[11px] px-2 py-0.5 bg-zinc-100 hover:bg-sentry-violet-deep hover:text-white dark:bg-sentry-faint dark:hover:bg-sentry-violet-deep dark:text-sentry-muted dark:hover:text-white rounded-[4px] transition-colors cursor-pointer"
               >
                 #{tag}
               </button>
             ))}
           </div>
 
-          {/* CTA Link */}
           <button
+            type="button"
             onClick={onClick}
-            className="inline-flex items-center gap-1 text-sm font-sans font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-500 dark:hover:text-indigo-300 transition cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-[13px] font-bold uppercase tracking-[0.2px] font-ui text-sentry-violet-deep dark:text-white hover:underline underline-offset-4 transition-colors cursor-pointer"
           >
             Read Article
             <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />

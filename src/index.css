@@ -3,9 +3,17 @@
 @variant dark (&:where(.dark, .dark *));
 
 @theme {
+  /* Existing pharma (Wise) typography */
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
   --font-display: "Manrope", "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  /* Sentry design language typography */
+  --font-ui: "Rubik", -apple-system, system-ui, "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-hero: "Space Grotesk", "Rubik", system-ui, sans-serif;
+  --font-code: "Monaco", "Menlo", "Ubuntu Mono", ui-monospace, monospace;
+
+  /* Wise tokens (pharma pages) */
   --color-wise-green: #9fe870;
   --color-wise-green-active: #cdffad;
   --color-wise-green-neutral: #c5edab;
@@ -26,118 +34,224 @@
   --color-wise-negative-bg: #320707;
   --color-wise-orange: #ffc091;
   --color-wise-cyan: #38c8ff;
+
+  /* Sentry tokens (main site, non-pharma pages) */
+  --color-sentry-night: #150f23;
+  --color-sentry-ink: #1f1633;
+  --color-sentry-hairline: #362d59;
+  --color-sentry-lime: #c2ef4e;
+  --color-sentry-pink: #fa7faa;
+  --color-sentry-violet: #6a5fc1;
+  --color-sentry-violet-deep: #422082;
+  --color-sentry-violet-mid: #79628c;
+  --color-sentry-cool: #cfcfdb;
+  --color-sentry-cloud: #e5e7eb;
+  --color-sentry-muted: #bdb8c0;
+  --color-sentry-faint: #3f3849;
+  --color-sentry-press: #f0f0f0;
 }
 
 @layer base {
   body {
-    @apply font-sans bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-50 transition-colors duration-200;
+    font-family: var(--font-ui);
+    background-color: #ffffff;
+    color: #1f1633;
+    transition: background-color 200ms ease, color 200ms ease;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .dark body {
+    background-color: #150f23;
+    color: #ffffff;
   }
 }
 
-/* --- Premium Markdown-Body Typography Styling --- */
-.markdown-body {
-  @apply text-zinc-700 dark:text-zinc-300 leading-relaxed font-sans text-base sm:text-lg;
+/* --- Sentry signature: starfield hero texture --- */
+.sentry-starfield {
+  background-color: #1f1633;
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.3) 1px, transparent 1.5px),
+    radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1.5px);
+  background-size: 46px 46px, 27px 27px;
+  background-position: 0 0, 13px 17px;
 }
 
+/* --- Non-pharma markdown article typography (Sentry) --- */
+.markdown-body {
+  font-family: var(--font-ui);
+  font-size: 17px;
+  line-height: 1.8;
+  color: #3a334d;
+}
+.dark .markdown-body {
+  color: rgba(255, 255, 255, 0.72);
+}
 .markdown-body h1,
 .markdown-body h2,
 .markdown-body h3,
 .markdown-body h4 {
-  @apply font-sans font-bold tracking-tight text-zinc-900 dark:text-white mt-8 mb-4 scroll-mt-20;
+  font-family: var(--font-hero);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #1f1633;
+  margin: 2.2rem 0 1rem;
+  scroll-margin-top: 96px;
 }
-
-.markdown-body h1 {
-  @apply text-3xl sm:text-4xl;
+.dark .markdown-body h1,
+.dark .markdown-body h2,
+.dark .markdown-body h3,
+.dark .markdown-body h4 {
+  color: #ffffff;
 }
-
+.markdown-body h1 { font-size: 2.25rem; line-height: 1.15; }
 .markdown-body h2 {
-  @apply text-2xl sm:text-3xl border-b border-zinc-200 dark:border-zinc-800 pb-2;
+  font-size: 1.75rem;
+  line-height: 1.2;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid #e5e7eb;
 }
-
-.markdown-body h3 {
-  @apply text-xl sm:text-2xl;
-}
-
-.markdown-body p {
-  @apply mb-5;
-}
-
+.dark .markdown-body h2 { border-bottom-color: #362d59; }
+.markdown-body h3 { font-size: 1.35rem; line-height: 1.3; }
+.markdown-body h4 { font-size: 1.1rem; }
+.markdown-body p { margin: 0 0 1.25rem; }
 .markdown-body ul,
 .markdown-body ol {
-  @apply pl-6 mb-6 list-outside;
+  margin: 0 0 1.5rem;
+  padding-left: 1.5rem;
 }
-
-.markdown-body ul {
-  @apply list-disc;
-}
-
-.markdown-body ol {
-  @apply list-decimal;
-}
-
-.markdown-body li {
-  @apply mb-2;
-}
-
+.markdown-body ul { list-style: disc; }
+.markdown-body ol { list-style: decimal; }
+.markdown-body li { margin-bottom: 0.5rem; }
+.markdown-body li::marker { color: #6a5fc1; }
+.dark .markdown-body li::marker { color: #c2ef4e; }
 .markdown-body blockquote {
-  @apply pl-4 border-l-4 border-zinc-400 dark:border-zinc-600 italic text-zinc-600 dark:text-zinc-400 my-6;
+  margin: 1.5rem 0;
+  padding: 0.25rem 0 0.25rem 1.25rem;
+  border-left: 3px solid #79628c;
+  font-style: italic;
+  color: #5b536e;
 }
-
+.dark .markdown-body blockquote { color: #bdb8c0; }
 .markdown-body pre {
-  @apply relative my-6 rounded-lg overflow-x-auto bg-zinc-900 text-zinc-100 p-4 font-mono text-sm border border-zinc-800 shadow-md;
+  position: relative;
+  margin: 1.5rem 0;
+  border-radius: 8px;
+  overflow-x: auto;
+  background: #150f23;
+  color: #ffffff;
+  padding: 16px;
+  font-family: var(--font-code);
+  font-size: 14px;
+  line-height: 1.6;
+  border: 1px solid #362d59;
 }
-
 .markdown-body code {
-  @apply font-mono text-sm px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100;
+  font-family: var(--font-code);
+  font-size: 0.86em;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #f0eef5;
+  color: #422082;
 }
-
+.dark .markdown-body code {
+  background: #362d59;
+  color: #ffffff;
+}
 .markdown-body pre code {
-  @apply p-0 bg-transparent text-inherit block;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  display: block;
 }
-
 .markdown-body a {
-  @apply font-semibold text-zinc-950 dark:text-white underline decoration-zinc-400 hover:decoration-zinc-950 dark:decoration-zinc-600 dark:hover:decoration-white transition-all;
+  color: #422082;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: #6a5fc1;
+  transition: text-decoration-color 150ms ease;
 }
-
+.markdown-body a:hover { text-decoration-color: #1f1633; }
+.dark .markdown-body a {
+  color: #ffffff;
+  text-decoration-color: #79628c;
+}
+.dark .markdown-body a:hover { text-decoration-color: #c2ef4e; }
 .markdown-body table {
-  @apply w-full border-collapse my-6 text-sm;
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.5rem 0;
+  font-size: 0.9rem;
 }
-
 .markdown-body th,
 .markdown-body td {
-  @apply border border-zinc-200 dark:border-zinc-800 p-3 text-left;
+  border: 1px solid #e5e7eb;
+  padding: 0.75rem;
+  text-align: left;
 }
-
+.dark .markdown-body th,
+.dark .markdown-body td { border-color: #362d59; }
 .markdown-body th {
-  @apply bg-zinc-100 dark:bg-zinc-900 font-semibold text-zinc-900 dark:text-white;
+  background: #f6f5fa;
+  font-family: var(--font-ui);
+  font-weight: 600;
+  color: #1f1633;
 }
-
-.markdown-body tr:nth-child(even) {
-  @apply bg-zinc-50/50 dark:bg-zinc-900/30;
+.dark .markdown-body th {
+  background: #1f1633;
+  color: #ffffff;
 }
-
+.markdown-body tr:nth-child(even) { background: #faf9fc; }
+.dark .markdown-body tr:nth-child(even) { background: rgba(255, 255, 255, 0.03); }
 .markdown-body img {
-  @apply rounded-xl max-w-full h-auto my-6 border border-zinc-100 dark:border-zinc-800 mx-auto shadow-sm;
+  border-radius: 12px;
+  max-width: 100%;
+  height: auto;
+  margin: 1.5rem auto;
+  display: block;
+  border: 1px solid #e5e7eb;
 }
+.dark .markdown-body img { border-color: #362d59; }
+.markdown-body hr {
+  border: none;
+  border-top: 1px solid #e5e7eb;
+  margin: 2.5rem 0;
+}
+.dark .markdown-body hr { border-top-color: #362d59; }
 
-/* --- Syntax Highlighting Tokens (Handled via regex or standard tokens) --- */
-.token.comment { @apply text-zinc-500 italic; }
-.token.string { @apply text-amber-400; }
-.token.keyword { @apply text-rose-400 font-medium; }
-.token.function { @apply text-sky-400; }
-.token.number { @apply text-violet-400; }
-.token.class-name { @apply text-teal-400; }
-.token.operator { @apply text-zinc-400; }
-.token.boolean { @apply text-orange-400; }
-.token.type { @apply text-emerald-400; }
+/* --- Code block highlight tokens (Sentry palette) --- */
+.token.comment { color: #79628c; font-style: italic; }
+.token.string { color: #fa7faa; }
+.token.keyword { color: #c2ef4e; font-weight: 600; }
+.token.function { color: #c2ef4e; }
+.token.number { color: #fa7faa; }
+.token.class-name { color: #ffffff; }
+.token.operator { color: #bdb8c0; }
+.token.boolean { color: #fa7faa; }
+.token.type { color: #ffffff; }
 
-/* Custom Line Number and Copy header styling */
 .code-block-header {
-  @apply flex items-center justify-between px-4 py-2 bg-zinc-950 border-b border-zinc-800 rounded-t-lg font-mono text-xs text-zinc-400 select-none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  background: #150f23;
+  border-bottom: 1px solid #362d59;
+  border-radius: 8px 8px 0 0;
+  font-family: var(--font-code);
+  font-size: 11px;
+  color: #bdb8c0;
+  user-select: none;
 }
-
 .code-line-number {
-  @apply inline-block w-6 text-zinc-600 text-right select-none pr-2 mr-2 border-r border-zinc-800;
+  display: inline-block;
+  width: 1.75rem;
+  color: #79628c;
+  text-align: right;
+  user-select: none;
+  padding-right: 0.5rem;
+  margin-right: 0.75rem;
+  border-right: 1px solid #362d59;
 }
 
 /* --- Pharma section (Wise design language) --- */
