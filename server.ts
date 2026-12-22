@@ -326,12 +326,6 @@ app.get("/sitemap.xml", (req, res) => {
     <lastmod>${now}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>${siteUrl}/pharma/prof/n-g-sutar</loc>
-    <lastmod>${now}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
   </url>`;
 
   // Pharma calculator pages

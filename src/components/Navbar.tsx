@@ -26,7 +26,6 @@ export default function Navbar({
     ? [
         { name: "Pharma Hub", path: "/pharma" },
         { name: "Tools", path: "/pharma#pharma-tools" },
-        { name: "Dr. N. G. Sutar", path: "/pharma/prof/n-g-sutar" },
         { name: "Tech Home", path: "/" },
       ]
     : [

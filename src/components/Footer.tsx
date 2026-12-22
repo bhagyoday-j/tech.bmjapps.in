@@ -12,7 +12,6 @@ const PHARMA_LINKS = [
   { name: "Pharma & Healthcare Hub", path: "/pharma" },
   { name: "All Pharma Tools", path: "/pharma#pharma-tools" },
   { name: "Angle of Repose Calculator", path: "/pharma/cone-angle-calculator" },
-  { name: "Dr. Nitin G. Sutar", path: "/pharma/prof/n-g-sutar" },
 ];
 
 const SITE_LINKS = [
