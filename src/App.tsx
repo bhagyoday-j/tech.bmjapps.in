@@ -13,6 +13,7 @@ import BlogCard from "./components/BlogCard";
 import PharmaHub from "./components/pharma/PharmaHub";
 import PharmaArticle from "./components/pharma/PharmaArticle";
 import ConeAngleCalculator from "./components/pharma/ConeAngleCalculator";
+import ProfessorProfile from "./components/pharma/ProfessorProfile";
 
 const FAQS = [
   {
@@ -258,7 +259,12 @@ export default function App() {
 
     const isSpecial = (s: string) => [ "categories", "about", "contact", "privacy-policy", "terms", "disclaimer" ].includes(s);
 
-    if (currentPath === "/pharma/cone-angle-calculator") {
+    if (currentPath === "/pharma/prof/n-g-sutar") {
+      title = "Dr. Nitin G. Sutar | H.O.D. & Associate Professor (Pharmacognosy)";
+      description = "Profile of Dr. Nitin G. Sutar, H.O.D. & Associate Professor (Pharmacognosy) and CEO, BOS Chairman at Sanjivani College of Pharmaceutical Education and Research, Kopargaon. 18.6 years of teaching, 8 granted patents, 2 books, and consultancy across India.";
+      keywords = "Dr. Nitin G. Sutar, Nitin Sutar, Pharmacognosy, Sanjivani College of Pharmaceutical Education and Research, Kopargaon, pharmacy professor, patents, pharma consultancy";
+      ogImage = "https://tech.bmjapps.in/images/n-g-sutar.png";
+    } else if (currentPath === "/pharma/cone-angle-calculator") {
       title = "Angle of Repose Calculator | tech.bmjapps.in Pharma & Healthcare";
       description = "Measure the angle of repose of a powder cone from a camera image or photo. Get the cone angle, height, and diameter from the analysis server.";
       keywords = "angle of repose calculator, powder cone angle, powder flow, pharmaceutical powder, cone angle, pharma tools";
@@ -404,6 +410,30 @@ export default function App() {
         }
       }))
     });
+
+    // 3b. Profile Page Schema
+    if (currentPath === "/pharma/prof/n-g-sutar") {
+      injectSchema("seo-person-schema", {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "name": "Dr. Nitin G. Sutar",
+        "image": "https://tech.bmjapps.in/images/n-g-sutar.png",
+        "jobTitle": "H.O.D. & Associate Professor (Pharmacognosy)",
+        "worksFor": {
+          "@type": "CollegeOrUniversity",
+          "name": "Sanjivani College of Pharmaceutical Education and Research, Kopargaon"
+        },
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Kopargaon",
+          "addressRegion": "Maharashtra",
+          "addressCountry": "India"
+        },
+        "url": "https://tech.bmjapps.in/pharma/prof/n-g-sutar"
+      });
+    } else {
+      removeSchema("seo-person-schema");
+    }
 
     // 4. Article Page & Breadcrumb Schema
     if (activePost) {
@@ -617,6 +647,7 @@ export default function App() {
   const segments = currentPath.split("/").filter(Boolean);
   const isCategoryPage = segments.length === 1 && ![ "categories", "about", "contact", "privacy-policy", "terms", "disclaimer", "500", "pharma" ].includes(segments[0]);
   const isCalculatorPath = currentPath === "/pharma/cone-angle-calculator";
+  const isProfilePath = currentPath === "/pharma/prof/n-g-sutar";
   const activeCategorySlug = isCategoryPage ? segments[0] : "";
   const activeCategoryMeta = categories.find(c => c.slug === activeCategorySlug);
 
@@ -628,7 +659,7 @@ export default function App() {
       is404 = false;
     } else if (segments.length === 1) {
       const s = segments[0];
-      const isSpecial = [ "categories", "about", "contact", "privacy-policy", "terms", "disclaimer" ].includes(s);
+      const isSpecial = [ "categories", "about", "contact", "privacy-policy", "terms", "disclaimer", "pharma" ].includes(s);
       const isValidCategory = categories.some(c => c.slug === s);
       if (!isSpecial && !isValidCategory) {
         is404 = true;
@@ -636,10 +667,10 @@ export default function App() {
     } else if (segments.length === 2) {
       const [cat, slug] = segments;
       const isSpecialCategory = ["categories"].includes(cat);
-      if (!isCalculatorPath && (isSpecialCategory || !activePost)) {
+      if (!isCalculatorPath && !isProfilePath && (isSpecialCategory || !activePost)) {
         is404 = true;
       }
-    } else {
+    } else if (!isProfilePath) {
       is404 = true;
     }
   }
@@ -829,6 +860,8 @@ export default function App() {
             />
           ) : isCalculatorPath ? (
             <ConeAngleCalculator onNavigate={navigate} />
+          ) : isProfilePath ? (
+            <ProfessorProfile onNavigate={navigate} />
           ) : activePost ? (
             <PharmaArticle
               post={activePost}

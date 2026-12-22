@@ -318,13 +318,19 @@ app.get("/sitemap.xml", (req, res) => {
     <priority>0.3</priority>
   </url>`;
 
-  // Pharma tools
+  // Pharma tools and faculty profiles
   xml += `
   <url>
     <loc>${siteUrl}/pharma/cone-angle-calculator</loc>
     <lastmod>${now}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>${siteUrl}/pharma/prof/n-g-sutar</loc>
+    <lastmod>${now}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
   </url>`;
 
   // Categories sitemap
