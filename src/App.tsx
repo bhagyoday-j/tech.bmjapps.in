@@ -3,13 +3,15 @@ import {
   BookOpen, Clock, Calendar, ArrowRight, ArrowLeft, 
   Search, Terminal, Share2, Twitter, Github, Mail, 
   Copy, Check, ChevronRight, ChevronDown, Bookmark, ArrowUpRight,
-  TrendingUp, Compass, Sparkles, Filter, Database, Brain, Lock, Server, Layers, Globe, Code, Cpu, ShieldAlert
+  TrendingUp, Compass, Sparkles, Filter, Database, Brain, Lock, Server, Layers, Globe, Code, Cpu, ShieldAlert, Pill
 } from "lucide-react";
 
 import { Post, Category, Author } from "./types";
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import BlogCard from "./components/BlogCard";
+import PharmaHub from "./components/pharma/PharmaHub";
+import PharmaArticle from "./components/pharma/PharmaArticle";
 
 const FAQS = [
   {
@@ -269,6 +271,10 @@ export default function App() {
         title = "Contact Editorial Desk | tech.bmjapps.in System Inquiries";
         description = "Get in touch with tech.bmjapps.in editors for corrections, system design tutorials, advertising, or technical auditing proposals.";
         keywords = "contact tech blog, editorial desk, support, programming feedback, tech news tips";
+      } else if (page === "pharma") {
+        title = "Pharma & Healthcare Guides | tech.bmjapps.in";
+        description = "Clear, practical guides on pharmacy, pharmacology, medicine safety, public health, vaccines, and digital health for students, pharmacists, and clinicians.";
+        keywords = "pharma, pharmacy, medicine, healthcare, pharmacology, medication safety, antibiotics, vaccines, digital health, public health";
       } else if (isSpecial(page)) {
         title = `${page.charAt(0).toUpperCase() + page.slice(1).replace("-", " ")} | tech.bmjapps.in Guidelines`;
         description = `Official legal guidelines, terms, or privacy directives for tech.bmjapps.in engineering hub.`;
@@ -287,9 +293,14 @@ export default function App() {
       }
     } else if (segments.length === 2) {
       if (activePost) {
-        title = `${activePost.title} | tech.bmjapps.in Guides & Programming News`;
+        const isPharmaPost = activePost.category === "pharma";
+        title = isPharmaPost
+          ? `${activePost.title} | tech.bmjapps.in Pharma & Healthcare`
+          : `${activePost.title} | tech.bmjapps.in Guides & Programming News`;
         description = activePost.description;
-        keywords = `${activePost.tags.join(", ")}, tech news, programming, software blueprints, ${keywords}`;
+        keywords = isPharmaPost
+          ? `${activePost.tags.join(", ")}, pharma, pharmacy, medicine, healthcare, public health`
+          : `${activePost.tags.join(", ")}, tech news, programming, software blueprints, ${keywords}`;
         if (activePost.featuredImage) {
           ogImage = activePost.featuredImage;
         }
@@ -389,7 +400,7 @@ export default function App() {
     if (activePost) {
       injectSchema("seo-article-schema", {
         "@context": "https://schema.org",
-        "@type": "TechArticle",
+        "@type": activePost.category === "pharma" ? "MedicalWebPage" : "TechArticle",
         "headline": activePost.title,
         "description": activePost.description,
         "image": activePost.featuredImage,
@@ -586,6 +597,7 @@ export default function App() {
       case "databases": return <Database size={20} />;
       case "system-design": return <Globe size={20} />;
       case "tech-news": return <Compass size={20} />;
+      case "pharma": return <Pill size={20} />;
       default: return <BookOpen size={20} />;
     }
   };
@@ -594,7 +606,7 @@ export default function App() {
 
   // Category Pages /:category
   const segments = currentPath.split("/").filter(Boolean);
-  const isCategoryPage = segments.length === 1 && ![ "categories", "about", "contact", "privacy-policy", "terms", "disclaimer", "500" ].includes(segments[0]);
+  const isCategoryPage = segments.length === 1 && ![ "categories", "about", "contact", "privacy-policy", "terms", "disclaimer", "500", "pharma" ].includes(segments[0]);
   const activeCategorySlug = isCategoryPage ? segments[0] : "";
   const activeCategoryMeta = categories.find(c => c.slug === activeCategorySlug);
 
@@ -799,6 +811,19 @@ export default function App() {
               </div>
             </div>
           </div>
+        ) : segments[0] === "pharma" ? (
+          segments.length === 1 ? (
+            <PharmaHub
+              posts={posts.filter((p) => p.category === "pharma")}
+              onNavigate={navigate}
+            />
+          ) : activePost ? (
+            <PharmaArticle
+              post={activePost}
+              meta={activePostMeta}
+              onNavigate={navigate}
+            />
+          ) : null
         ) : activePost ? (
           /* --- ARTICLE DETAIL VIEW --- */
           <article className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 transition-all">

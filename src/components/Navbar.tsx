@@ -31,6 +31,7 @@ export default function Navbar({
 
   const navLinks = [
     { name: "Categories", path: "/categories" },
+    { name: "Pharma", path: "/pharma" },
     { name: "About", path: "/about" },
     { name: "Contact", path: "/contact" },
   ];
@@ -52,7 +53,7 @@ export default function Navbar({
           {/* Desktop Nav Links */}
           <div className="hidden md:flex items-center space-x-1">
             {navLinks.map((link) => {
-              const isActive = currentPath === link.path;
+              const isActive = currentPath === link.path || (link.path === "/pharma" && currentPath.startsWith("/pharma"));
               return (
                 <button
                   key={link.name}
@@ -127,7 +128,7 @@ export default function Navbar({
       {mobileMenuOpen && (
         <div className="md:hidden bg-white dark:bg-zinc-950 border-b border-zinc-200 dark:border-zinc-800 px-4 pt-2 pb-4 space-y-1">
           {navLinks.map((link) => {
-            const isActive = currentPath === link.path;
+            const isActive = currentPath === link.path || (link.path === "/pharma" && currentPath.startsWith("/pharma"));
             return (
               <button
                 key={link.name}

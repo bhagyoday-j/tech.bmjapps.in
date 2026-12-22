@@ -43,7 +43,8 @@ const CATEGORIES = [
   "ai",
   "databases",
   "system-design",
-  "tech-news"
+  "tech-news",
+  "pharma"
 ];
 
 const CATEGORY_META: Record<string, { title: string; desc: string; icon: string }> = {
@@ -57,7 +58,8 @@ const CATEGORY_META: Record<string, { title: string; desc: string; icon: string 
   ai: { title: "AI", desc: "Integrating Large Language Models, generative agents, and machine learning structures.", icon: "Brain" },
   databases: { title: "Databases", desc: "Query optimizations, caching stores, indexing depth, and transaction rules.", icon: "Database" },
   "system-design": { title: "System Design", desc: "Horizontal scaling, CDNs, distributed streaming, and fault tolerance.", icon: "Globe" },
-  "tech-news": { title: "Tech News", desc: "Industry changes, security incidents, product releases, and open source trends.", icon: "Compass" }
+  "tech-news": { title: "Tech News", desc: "Industry changes, security incidents, product releases, and open source trends.", icon: "Compass" },
+  pharma: { title: "Pharma & Healthcare", desc: "Clinical pharmacy, pharmacology, medicine safety, public health, and healthcare technology guides.", icon: "Pill" }
 };
 
 // Mock subscribers list for organic newsletter

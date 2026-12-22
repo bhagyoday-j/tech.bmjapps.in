@@ -60,6 +60,7 @@ export default function Footer({ onNavigate }: FooterProps) {
             </h3>
             <ul className="space-y-2 text-sm text-zinc-500 dark:text-zinc-400">
               {[
+                { name: "Pharma & Healthcare", path: "/pharma" },
                 { name: "About Author", path: "/about" },
                 { name: "Contact & Feedbacks", path: "/contact" },
                 
@@ -68,23 +69,12 @@ export default function Footer({ onNavigate }: FooterProps) {
                 { name: "Disclaimer policy", path: "/disclaimer" }
               ].map((link) => (
                 <li key={link.name}>
-                  {link.external ? (
-                    <a
-                      href={link.path}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors"
-                    >
-                      {link.name}
-                    </a>
-                  ) : (
-                    <button
-                      onClick={() => onNavigate(link.path)}
-                      className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors cursor-pointer"
-                    >
-                      {link.name}
-                    </button>
-                  )}
+                  <button
+                    onClick={() => onNavigate(link.path)}
+                    className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors cursor-pointer"
+                  >
+                    {link.name}
+                  </button>
                 </li>
               ))}
             </ul>
