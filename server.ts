@@ -5,6 +5,7 @@ import matter from "gray-matter";
 import { marked } from "marked";
 import { createServer as createViteServer } from "vite";
 import compression from "compression";
+import { PHARMA_CALCULATORS } from "./src/lib/pharmaCalculators";
 
 interface Post {
   slug: string;
@@ -333,6 +334,17 @@ app.get("/sitemap.xml", (req, res) => {
     <priority>0.6</priority>
   </url>`;
 
+  // Pharma calculator pages
+  PHARMA_CALCULATORS.forEach((calc) => {
+    xml += `
+  <url>
+    <loc>${siteUrl}/pharma/${calc.slug}</loc>
+    <lastmod>${now}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>`;
+  });
+
   // Categories sitemap
   CATEGORIES.forEach((cat) => {
     xml += `
@@ -427,9 +439,13 @@ async function start() {
       maxAge: '1y',
       immutable: true,
       setHeaders: (res, filePath) => {
-        // Don't cache HTML files
-        if (filePath.endsWith('.html')) {
-          res.setHeader('Cache-Control', 'no-cache');
+        // Never cache the app shell, service worker, or manifest.
+        if (
+          filePath.endsWith('.html') ||
+          filePath.endsWith('sw.js') ||
+          filePath.endsWith('site.webmanifest')
+        ) {
+          res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
         }
       }
     }));

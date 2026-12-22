@@ -1,4 +1,6 @@
 import React from "react";
+import { PHARMA_TOOLS } from "../../lib/pharmaCalculators";
+import PharmaToolsGrid from "./PharmaToolsGrid";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -495,6 +497,40 @@ export default function ProfessorProfile({ onNavigate }: ProfessorProfileProps) 
               Free to use. No sign-up needed.
             </span>
           </div>
+        </div>
+      </section>
+
+      {/* ===== Pharma Tools band (independent from the profile content) ===== */}
+      <section id="pharma-tools" className="bg-wise-canvas border-t border-wise-ink/10 py-14 sm:py-16 scroll-mt-16">
+        <div className="max-w-[1200px] mx-auto px-5 sm:px-8">
+          <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8">
+            <div className="max-w-2xl">
+              <div className="inline-flex items-center gap-2 rounded-full bg-wise-sage px-3.5 py-1 text-xs font-semibold tracking-[0.12em] uppercase text-wise-ink-deep mb-4">
+                <span className="w-2 h-2 rounded-full bg-wise-positive" />
+                Pharma tools
+              </div>
+              <h2 className="font-display font-black tracking-[-0.02em] text-3xl sm:text-[40px] leading-[1.05] text-wise-ink">
+                Free pharma tools and calculators
+              </h2>
+              <p className="mt-3 text-base sm:text-lg text-wise-body">
+                A separate set of interactive calculators and measuring tools for students,
+                researchers, and professionals.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigate("/pharma#pharma-tools")}
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-[24px] bg-wise-green px-6 py-3 text-base font-semibold text-wise-ink hover:bg-wise-green-active active:scale-[0.98] transition-all cursor-pointer min-h-[48px]"
+            >
+              Open all pharma tools <ArrowRight size={18} />
+            </button>
+          </div>
+
+          <PharmaToolsGrid onNavigate={onNavigate} />
+
+          <p className="mt-6 text-sm text-wise-mute">
+            {PHARMA_TOOLS.length} tools in one place. For education and lab use only.
+          </p>
         </div>
       </section>
 

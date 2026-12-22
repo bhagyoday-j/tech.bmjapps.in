@@ -25,7 +25,7 @@ export default function Navbar({
   const navLinks = isPharma
     ? [
         { name: "Pharma Hub", path: "/pharma" },
-        { name: "Calculator", path: "/pharma/cone-angle-calculator" },
+        { name: "Tools", path: "/pharma#pharma-tools" },
         { name: "Dr. N. G. Sutar", path: "/pharma/prof/n-g-sutar" },
         { name: "Tech Home", path: "/" },
       ]
@@ -63,12 +63,20 @@ export default function Navbar({
     }
   };
 
-  const isLinkActive = (path: string) =>
-    path === "/pharma"
-      ? currentPath === "/pharma"
-      : path === "/"
-      ? currentPath === "/"
-      : currentPath === path || currentPath.startsWith(`${path}/`);
+  const isLinkActive = (path: string) => {
+    if (path.includes("#")) {
+      const base = path.split("#")[0];
+      const isToolPage =
+        currentPath === "/pharma/cone-angle-calculator" ||
+        (currentPath.startsWith("/pharma/") &&
+          currentPath !== "/pharma/prof/n-g-sutar" &&
+          currentPath.split("/").filter(Boolean).length === 2);
+      return base === "/pharma" ? isToolPage : false;
+    }
+    if (path === "/pharma") return currentPath === "/pharma";
+    if (path === "/") return currentPath === "/";
+    return currentPath === path || currentPath.startsWith(`${path}/`);
+  };
 
   const iconButtonClass = isPharma
     ? "inline-flex h-10 w-10 items-center justify-center rounded-full text-wise-ink hover:bg-wise-green-pale transition-colors cursor-pointer"
@@ -124,13 +132,10 @@ export default function Navbar({
               type="button"
               onClick={() => onNavigate("/pharma")}
               className="flex shrink-0 items-center gap-2 cursor-pointer"
-              aria-label="BMJ Tech Pharma home"
+              aria-label="Pharma home"
             >
               <span className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] bg-wise-green text-wise-ink">
                 <Terminal size={18} strokeWidth={2.5} />
-              </span>
-              <span className="font-display font-black tracking-[-0.02em] text-lg sm:text-xl text-wise-ink">
-                BMJ<span className="font-semibold text-wise-ink-deep">.Tech</span>
               </span>
             </button>
           ) : (
@@ -138,13 +143,10 @@ export default function Navbar({
               type="button"
               onClick={() => onNavigate("/")}
               className="flex shrink-0 items-center gap-2 cursor-pointer"
-              aria-label="BMJ Tech home"
+              aria-label="Home"
             >
               <span className="inline-flex h-8 w-8 items-center justify-center rounded-[6px] bg-white text-sentry-night">
                 <Terminal size={18} strokeWidth={2.5} />
-              </span>
-              <span className="font-hero font-bold tracking-[-0.01em] text-lg sm:text-xl text-white">
-                BMJ<span className="text-sentry-lime">.Tech</span>
               </span>
             </button>
           )}

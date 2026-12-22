@@ -12,8 +12,22 @@ const canRegisterServiceWorker =
 
 if (canRegisterServiceWorker) {
   window.addEventListener('load', () => {
+    // Only reload when an existing worker is replaced by a new version.
+    const hadController = !!navigator.serviceWorker.controller;
+    let reloaded = false;
+
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || reloaded) return;
+      reloaded = true;
+      window.location.reload();
+    });
+
     navigator.serviceWorker
-      .register('/sw.js')
+      .register('/sw.js', { updateViaCache: 'none' })
+      .then((registration) => {
+        // Check for a fresh service worker on every load.
+        registration.update().catch(() => {});
+      })
       .catch((error) => {
         console.log('ServiceWorker registration failed:', error);
       });

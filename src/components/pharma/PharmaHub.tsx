@@ -3,7 +3,6 @@ import {
   ArrowRight,
   ArrowUpRight,
   Calendar,
-  Calculator,
   Check,
   ChevronRight,
   ClipboardCheck,
@@ -16,6 +15,8 @@ import {
 } from "lucide-react";
 import { Post } from "../../types";
 import { trackEvent } from "../../lib/analytics";
+import { PHARMA_TOOLS } from "../../lib/pharmaCalculators";
+import PharmaToolsGrid from "./PharmaToolsGrid";
 
 interface PharmaHubProps {
   posts: Post[];
@@ -355,32 +356,40 @@ export default function PharmaHub({ posts, onNavigate }: PharmaHubProps) {
             })}
           </div>
 
-          {/* Interactive tool card */}
-          <div className="mt-6 rounded-[24px] bg-wise-ink text-wise-sage p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
-            <div className="flex items-start gap-4">
-              <div className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-wise-green text-wise-ink">
-                <Calculator size={22} />
+        </div>
+      </section>
+
+      {/* ===== Pharma Tools band (white canvas) ===== */}
+      <section
+        id="pharma-tools"
+        className="bg-wise-canvas border-t border-wise-ink/10 py-14 sm:py-16 scroll-mt-16"
+      >
+        <div className="max-w-[1200px] mx-auto px-5 sm:px-8">
+          <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8">
+            <div className="max-w-2xl">
+              <div className="inline-flex items-center gap-2 rounded-full bg-wise-sage px-3.5 py-1 text-xs font-semibold tracking-[0.12em] uppercase text-wise-ink-deep mb-4">
+                <span className="w-2 h-2 rounded-full bg-wise-positive" />
+                Pharma tools
               </div>
-              <div>
-                <div className="inline-flex items-center gap-2 rounded-full bg-wise-ink-deep px-3 py-1 text-[10px] font-semibold tracking-[0.12em] uppercase text-wise-green mb-2">
-                  Interactive tool
-                </div>
-                <h3 className="font-display font-black tracking-[-0.02em] text-xl sm:text-2xl text-wise-green">
-                  Angle of Repose Calculator
-                </h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-wise-sage/85 max-w-xl">
-                  Use your camera or upload a photo to measure a powder cone angle, height, and diameter.
-                </p>
-              </div>
+              <h2 className="font-display font-black tracking-[-0.02em] text-3xl sm:text-[40px] leading-[1.05] text-wise-ink">
+                Calculators and measuring tools
+              </h2>
+              <p className="mt-3 text-base sm:text-lg text-wise-body">
+                Free, fast tools for pharmaceutical calculations, powder flow, solutions, and
+                clinical practice. Most run fully in your browser.
+              </p>
             </div>
-            <button
-              type="button"
-              onClick={() => onNavigate("/pharma/cone-angle-calculator")}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-[24px] bg-wise-green px-6 py-3 text-base font-semibold text-wise-ink hover:bg-wise-green-active active:scale-[0.98] transition-all cursor-pointer min-h-[48px]"
-            >
-              Open calculator <ArrowRight size={18} />
-            </button>
+            <span className="text-sm font-medium text-wise-mute whitespace-nowrap">
+              {PHARMA_TOOLS.length} tools
+            </span>
           </div>
+
+          <PharmaToolsGrid onNavigate={onNavigate} />
+
+          <p className="mt-6 text-sm text-wise-mute">
+            For education and lab use. Always check units and follow local guidelines before you
+            use a result in practice.
+          </p>
         </div>
       </section>
 

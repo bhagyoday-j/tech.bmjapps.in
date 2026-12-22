@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v3';
+const CACHE_VERSION = 'v4';
 const STATIC_CACHE = `tech-bmjapps-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `tech-bmjapps-runtime-${CACHE_VERSION}`;
 const OFFLINE_URL = '/offline.html';
@@ -65,7 +65,8 @@ async function networkFirst(request, cacheKey) {
 async function handleNavigation(request) {
   const cache = await caches.open(RUNTIME_CACHE);
   try {
-    const response = await fetch(request);
+    // Always get fresh HTML from the network so a new deploy shows on normal refresh.
+    const response = await fetch(request, { cache: 'no-store' });
     if (response && response.ok) {
       cache.put(request, response.clone()).catch(() => {});
     }
