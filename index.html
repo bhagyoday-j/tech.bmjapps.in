@@ -92,6 +92,25 @@
     <meta name="apple-mobile-web-app-title" content="BMJapps" />
     <meta name="application-name" content="BMJapps" />
     <link rel="manifest" href="/site.webmanifest" />
+    <script>
+      const appManifestLink = document.querySelector('link[rel="manifest"]');
+      fetch('/site.webmanifest', { cache: 'no-store' })
+        .then((response) => {
+          if (!response.ok) {
+            throw new Error(`Manifest request failed with status ${response.status}`);
+          }
+          return response.json();
+        })
+        .then((manifest) => {
+          manifest.start_url = window.location.href;
+          appManifestLink.href = URL.createObjectURL(
+            new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' })
+          );
+        })
+        .catch((error) => {
+          console.error('Failed to configure the page-specific PWA launch URL:', error);
+        });
+    </script>
     <link rel="icon" type="image/png" sizes="192x192" href="/web-app-manifest-192x192.png" />
   </head>
   <body>
