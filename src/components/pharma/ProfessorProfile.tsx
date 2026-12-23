@@ -199,11 +199,12 @@ export default function ProfessorProfile({ onNavigate }: ProfessorProfileProps) 
           </div>
 
           {/* Stat strip */}
-          <div className="mt-12 grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="mt-12 grid grid-cols-2 lg:grid-cols-5 gap-4">
             {[
-              { value: "18.6", label: "Years of teaching experience" },
+              { value: "20", label: "Years of teaching experience" },
               { value: "8", label: "Granted patents" },
-              { value: "2", label: "Published books" },
+              { value: "04", label: "Published books" },
+              { value: "06", label: "International book chapters" },
               { value: "₹4.25 L", label: "Consultancy value across India" },
             ].map((stat) => (
               <div key={stat.label} className="rounded-[24px] bg-wise-canvas px-5 py-5">
@@ -253,11 +254,12 @@ export default function ProfessorProfile({ onNavigate }: ProfessorProfileProps) 
               that matter in modern pharmacy practice and research.
             </p>
             <p>
-              Over 18.6 years of teaching, Dr. Sutar has guided students from first principles
+              Over 20 years of teaching, Dr. Sutar has guided students from first principles
               to research projects. His applied work has produced eight granted patents: an
               Indian medical device product patent, patents in Germany and Russia, and five
-              Indian design patents. He has also published two books and provided consultancy
-              services worth ₹4.25 lakh across India.
+              Indian design patents. He has also authored four books, contributed six
+              international book chapters, and provided consultancy services worth ₹4.25 lakh
+              across India.
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
@@ -268,7 +270,7 @@ export default function ProfessorProfile({ onNavigate }: ProfessorProfileProps) 
                 <div>
                   <h3 className="font-semibold text-wise-ink">Teaching first</h3>
                   <p className="text-sm leading-relaxed text-wise-body mt-1">
-                    18.6 years in the classroom, lab, and research guidance.
+                    20 years in the classroom, lab, and research guidance.
                   </p>
                 </div>
               </div>
@@ -338,7 +340,7 @@ export default function ProfessorProfile({ onNavigate }: ProfessorProfileProps) 
                 <GraduationCap size={22} />
               </div>
               <h3 className="text-lg font-semibold tracking-[-0.01em] text-wise-green">
-                18.6 Years of Teaching
+                20 Years of Teaching
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-wise-sage/85 flex-1">
                 Teaches pharmacognosy and guides student projects, lab work, and research
@@ -365,7 +367,8 @@ export default function ProfessorProfile({ onNavigate }: ProfessorProfileProps) 
                 Patents, publications, and consultancy
               </h2>
               <p className="mt-3 text-base sm:text-lg text-wise-body">
-                Eight granted patents, two published books, and consultancy work across India.
+                Eight granted patents, four published books, six international book chapters,
+                and consultancy work across India.
               </p>
             </div>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-wise-green-pale px-4 py-2 text-sm font-semibold text-wise-positive-deep w-fit">
@@ -404,11 +407,11 @@ export default function ProfessorProfile({ onNavigate }: ProfessorProfileProps) 
                   Publications
                 </div>
                 <h3 className="font-display font-black tracking-[-0.02em] text-2xl text-wise-green">
-                  2 Published Books
+                  04 Published Books
                 </h3>
                 <p className="mt-1.5 text-sm leading-relaxed text-wise-sage/85">
-                  Authored books that support pharmacy students and professionals in
-                  pharmacognosy and related subjects.
+                  Authored four books and contributed six international book chapters for
+                  pharmacy students and professionals in pharmacognosy and related subjects.
                 </p>
               </div>
             </article>
