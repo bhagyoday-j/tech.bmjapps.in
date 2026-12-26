@@ -21,6 +21,8 @@ import PharmaToolsGrid from "./PharmaToolsGrid";
 interface PharmaHubProps {
   posts: Post[];
   onNavigate: (path: string) => void;
+  searchQuery?: string;
+  onClearSearch?: () => void;
 }
 
 interface Topic {
@@ -92,7 +94,12 @@ function topicMatches(post: Post, topic: Topic) {
   return post.tags.some((tag) => topic.tags.includes(tag));
 }
 
-export default function PharmaHub({ posts, onNavigate }: PharmaHubProps) {
+export default function PharmaHub({
+  posts,
+  onNavigate,
+  searchQuery = "",
+  onClearSearch,
+}: PharmaHubProps) {
   const [activeTopic, setActiveTopic] = useState("all");
   const [checked, setChecked] = useState<boolean[]>(SAFETY_STEPS.map(() => false));
   const [email, setEmail] = useState("");
@@ -102,16 +109,31 @@ export default function PharmaHub({ posts, onNavigate }: PharmaHubProps) {
   const completed = checked.filter(Boolean).length;
 
   const sortedPosts = useMemo(
-    () => [...posts].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()),
+    () =>
+      [...posts]
+        .filter((post) => post.category === "pharma")
+        .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()),
     [posts]
   );
 
   const activeTopicObj = TOPICS.find((topic) => topic.id === activeTopic);
+  const trimmedQuery = searchQuery.trim();
+
+  const searchedPosts = useMemo(() => {
+    if (!trimmedQuery) return sortedPosts;
+    const q = trimmedQuery.toLowerCase();
+    return sortedPosts.filter(
+      (post) =>
+        post.title.toLowerCase().includes(q) ||
+        post.description.toLowerCase().includes(q) ||
+        post.tags.some((tag) => tag.toLowerCase().includes(q))
+    );
+  }, [sortedPosts, trimmedQuery]);
 
   const filteredPosts = useMemo(() => {
-    if (!activeTopicObj) return sortedPosts;
-    return sortedPosts.filter((post) => topicMatches(post, activeTopicObj));
-  }, [sortedPosts, activeTopicObj]);
+    if (!activeTopicObj) return searchedPosts;
+    return searchedPosts.filter((post) => topicMatches(post, activeTopicObj));
+  }, [searchedPosts, activeTopicObj]);
 
   const featuredPost = filteredPosts[0];
   const gridPosts = filteredPosts.slice(1);
@@ -414,6 +436,23 @@ export default function PharmaHub({ posts, onNavigate }: PharmaHubProps) {
             </span>
           </div>
 
+          {trimmedQuery && (
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-[16px] bg-wise-canvas px-4 py-3">
+              <span className="text-sm text-wise-body">
+                Search results for <span className="font-semibold text-wise-ink">"{trimmedQuery}"</span>
+              </span>
+              {onClearSearch && (
+                <button
+                  type="button"
+                  onClick={onClearSearch}
+                  className="text-sm font-semibold text-wise-ink-deep hover:text-wise-positive-deep underline underline-offset-4 cursor-pointer"
+                >
+                  Clear search
+                </button>
+              )}
+            </div>
+          )}
+
           {/* Filter pills */}
           <div className="flex flex-wrap gap-2 mb-8">
             <button
@@ -445,12 +484,19 @@ export default function PharmaHub({ posts, onNavigate }: PharmaHubProps) {
 
           {filteredPosts.length === 0 ? (
             <div className="rounded-[24px] bg-wise-canvas p-10 text-center">
-              <h3 className="text-xl font-semibold text-wise-ink">Guides are on the way</h3>
+              <h3 className="text-xl font-semibold text-wise-ink">
+                {trimmedQuery ? "No matching guides" : "Guides are on the way"}
+              </h3>
               <p className="mt-2 text-sm text-wise-body">
-                No articles in this topic yet. Try another topic or view all articles.
+                {trimmedQuery
+                  ? "No pharma articles match your search. Try another keyword or clear the search."
+                  : "No articles in this topic yet. Try another topic or view all articles."}
               </p>
               <button
-                onClick={() => setActiveTopic("all")}
+                onClick={() => {
+                  setActiveTopic("all");
+                  onClearSearch?.();
+                }}
                 className="mt-5 inline-flex items-center gap-2 rounded-[24px] bg-wise-green px-5 py-2.5 text-sm font-semibold text-wise-ink hover:bg-wise-green-active transition-colors cursor-pointer"
               >
                 View all articles <ArrowRight size={16} />

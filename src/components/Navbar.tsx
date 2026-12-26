@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { Search, Sun, Moon, Menu, X, Terminal } from "lucide-react";
+import { Search, Sun, Moon, Menu, X, Terminal, Pill, LogOut } from "lucide-react";
+import { AuthUser } from "../lib/api";
 
 interface NavbarProps {
   currentPath: string;
@@ -7,6 +8,8 @@ interface NavbarProps {
   onSearch: (query: string) => void;
   darkMode: boolean;
   onToggleDarkMode: () => void;
+  user?: AuthUser | null;
+  onLogout?: () => void;
 }
 
 export default function Navbar({
@@ -15,6 +18,8 @@ export default function Navbar({
   onSearch,
   darkMode,
   onToggleDarkMode,
+  user = null,
+  onLogout,
 }: NavbarProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -22,15 +27,25 @@ export default function Navbar({
 
   const isPharma = currentPath === "/pharma" || currentPath.startsWith("/pharma/");
 
+  // Tech and Pharma navigation are fully isolated from each other.
   const navLinks = isPharma
     ? [
         { name: "Pharma Hub", path: "/pharma" },
         { name: "Tools", path: "/pharma#pharma-tools" },
-        { name: "Tech Home", path: "/" },
+        ...(user
+          ? [
+              {
+                name: user.role === "admin" ? "Admin" : "Profile",
+                path: user.role === "admin" ? "/pharma/admin" : "/pharma/prof/n-g-sutar",
+              },
+            ]
+          : [
+              { name: "Login", path: "/pharma/login" },
+              { name: "Sign Up", path: "/pharma/signup" },
+            ]),
       ]
     : [
         { name: "Categories", path: "/categories" },
-        { name: "Pharma", path: "/pharma" },
         { name: "About", path: "/about" },
         { name: "Contact", path: "/contact" },
       ];
@@ -57,18 +72,31 @@ export default function Navbar({
     e.preventDefault();
     if (searchQuery.trim()) {
       onSearch(searchQuery.trim());
-      onNavigate("/");
       setSearchOpen(false);
     }
   };
 
+  const handleLinkClick = (path: string) => {
+    if (path === "#logout") {
+      onLogout?.();
+      setMobileMenuOpen(false);
+      return;
+    }
+    onNavigate(path);
+    setMobileMenuOpen(false);
+  };
+
   const isLinkActive = (path: string) => {
+    if (path === "#logout") return false;
     if (path.includes("#")) {
       const base = path.split("#")[0];
       const isToolPage =
         currentPath === "/pharma/cone-angle-calculator" ||
         (currentPath.startsWith("/pharma/") &&
           currentPath !== "/pharma/prof/n-g-sutar" &&
+          currentPath !== "/pharma/login" &&
+          currentPath !== "/pharma/signup" &&
+          currentPath !== "/pharma/admin" &&
           currentPath.split("/").filter(Boolean).length === 2);
       return base === "/pharma" ? isToolPage : false;
     }
@@ -134,7 +162,7 @@ export default function Navbar({
               aria-label="Pharma home"
             >
               <span className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] bg-wise-green text-wise-ink">
-                <Terminal size={18} strokeWidth={2.5} />
+                <Pill size={18} strokeWidth={2.5} />
               </span>
             </button>
           ) : (
@@ -156,13 +184,25 @@ export default function Navbar({
               <button
                 key={link.name}
                 type="button"
-                onClick={() => onNavigate(link.path)}
+                onClick={() => handleLinkClick(link.path)}
                 aria-current={isLinkActive(link.path) ? "page" : undefined}
                 className={linkClass(isLinkActive(link.path))}
               >
                 {link.name}
               </button>
             ))}
+            {isPharma && user && onLogout && (
+              <button
+                type="button"
+                onClick={onLogout}
+                className={linkClass(false)}
+                aria-label="Log out"
+              >
+                <span className="inline-flex items-center gap-1.5">
+                  <LogOut size={15} /> Logout
+                </span>
+              </button>
+            )}
           </div>
 
           {/* Utilities */}
@@ -252,16 +292,27 @@ export default function Navbar({
             <button
               key={link.name}
               type="button"
-              onClick={() => {
-                onNavigate(link.path);
-                setMobileMenuOpen(false);
-              }}
+              onClick={() => handleLinkClick(link.path)}
               aria-current={isLinkActive(link.path) ? "page" : undefined}
               className={mobileLinkClass(isLinkActive(link.path))}
             >
               {link.name}
             </button>
           ))}
+          {isPharma && user && onLogout && (
+            <button
+              type="button"
+              onClick={() => {
+                onLogout();
+                setMobileMenuOpen(false);
+              }}
+              className={mobileLinkClass(false)}
+            >
+              <span className="inline-flex items-center gap-2">
+                <LogOut size={16} /> Logout
+              </span>
+            </button>
+          )}
         </div>
       )}
     </nav>

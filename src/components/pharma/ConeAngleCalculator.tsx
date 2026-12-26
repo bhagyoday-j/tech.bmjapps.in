@@ -26,6 +26,7 @@ export default function ConeAngleCalculator({ onNavigate }: ConeAngleCalculatorP
   const [cameraOn, setCameraOn] = useState(false);
   const [calibration, setCalibration] = useState("1.0");
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [slowAnalysis, setSlowAnalysis] = useState(false);
   const [scanning, setScanning] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<ConeAnalysisResult | null>(null);
@@ -131,8 +132,13 @@ export default function ConeAngleCalculator({ onNavigate }: ConeAngleCalculatorP
   const sendImageForAnalysis = async (imageBlob: Blob) => {
     setError("");
     setIsAnalyzing(true);
+    setSlowAnalysis(false);
+    const slowTimer = window.setTimeout(() => setSlowAnalysis(true), 4000);
     try {
-      const data = await analyzeConeImage(imageBlob, calibration.trim() || "1.0");
+      const data = await analyzeConeImage(imageBlob, calibration.trim() || "1.0", {
+        onSlow: () => setSlowAnalysis(true),
+        onRetry: () => setSlowAnalysis(true),
+      });
       setResult(data);
       trackEvent("calculator_analysis", { status: "success" });
     } catch (err) {
@@ -140,7 +146,9 @@ export default function ConeAngleCalculator({ onNavigate }: ConeAngleCalculatorP
       setError(`Analysis failed: ${message}`);
       trackEvent("calculator_analysis", { status: "error" });
     } finally {
+      window.clearTimeout(slowTimer);
       setIsAnalyzing(false);
+      setSlowAnalysis(false);
     }
   };
 
@@ -195,10 +203,10 @@ export default function ConeAngleCalculator({ onNavigate }: ConeAngleCalculatorP
             className="flex items-center flex-wrap gap-1.5 text-sm font-medium text-wise-body mb-7"
           >
             <button
-              onClick={() => onNavigate("/")}
+              onClick={() => onNavigate("/pharma")}
               className="hover:text-wise-ink transition-colors cursor-pointer"
             >
-              Home
+              Pharma
             </button>
             <ChevronRight size={14} className="text-wise-mute" />
             <button
@@ -478,6 +486,11 @@ export default function ConeAngleCalculator({ onNavigate }: ConeAngleCalculatorP
         >
           <div className="h-12 w-12 rounded-full border-4 border-wise-green/30 border-t-wise-green animate-spin" />
           <p className="text-sm font-semibold text-wise-green">Analyzing image...</p>
+          {slowAnalysis && (
+            <p className="max-w-xs text-center text-xs text-wise-sage/80">
+              The analysis server is waking up. This can take up to a minute on the first request.
+            </p>
+          )}
         </div>
       )}
     </div>

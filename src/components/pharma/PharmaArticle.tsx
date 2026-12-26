@@ -87,10 +87,10 @@ export default function PharmaArticle({ post, meta, onNavigate }: PharmaArticleP
             className="flex items-center flex-wrap gap-1.5 text-sm font-medium text-wise-body mb-7"
           >
             <button
-              onClick={() => onNavigate("/")}
+              onClick={() => onNavigate("/pharma")}
               className="hover:text-wise-ink transition-colors cursor-pointer"
             >
-              Home
+              Pharma
             </button>
             <ChevronRight size={14} className="text-wise-mute" />
             <button

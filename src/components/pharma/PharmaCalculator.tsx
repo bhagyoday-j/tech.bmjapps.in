@@ -84,10 +84,10 @@ export default function PharmaCalculator({ calculator, onNavigate }: PharmaCalcu
           >
             <button
               type="button"
-              onClick={() => onNavigate("/")}
+              onClick={() => onNavigate("/pharma")}
               className="hover:text-wise-ink transition-colors cursor-pointer"
             >
-              Home
+              Pharma
             </button>
             <ChevronRight size={14} className="text-wise-mute" />
             <button

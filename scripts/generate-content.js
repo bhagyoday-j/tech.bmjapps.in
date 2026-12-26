@@ -13,6 +13,9 @@ const CATEGORIES = [
   "cybersecurity", "devops", "ai", "databases", "system-design", "tech-news", "pharma"
 ];
 
+const PHARMA_CATEGORIES = ["pharma"];
+const TECH_CATEGORIES = CATEGORIES.filter((c) => !PHARMA_CATEGORIES.includes(c));
+
 const CATEGORY_META = {
   nodejs: { title: "Node.js", desc: "Server-side JavaScript runtime and scalable backend architectures.", icon: "Server" },
   nextjs: { title: "Next.js", desc: "Production grade React framework for static & dynamic web experiences.", icon: "Layers" },
@@ -68,6 +71,41 @@ function loadPosts() {
   return posts.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 }
 
+function writeCategoryFile(dataDir, filename, posts, slugs) {
+  const categories = slugs.map((slug) => {
+    const meta = CATEGORY_META[slug] || { title: slug, desc: "", icon: "Code" };
+    const count = posts.filter((p) => p.category === slug).length;
+    return { slug, ...meta, count };
+  });
+  fs.writeFileSync(path.join(dataDir, filename), JSON.stringify(categories));
+  console.log(`Generated ${filename} (${categories.length} categories)`);
+}
+
+function buildMeta(posts, post) {
+  // Isolation: previous, next and related stay inside the same category.
+  const siblings = posts.filter((p) => p.category === post.category);
+  const idx = siblings.findIndex((p) => p.slug === post.slug);
+
+  const previous = idx < siblings.length - 1 ? {
+    title: siblings[idx + 1].title,
+    category: siblings[idx + 1].category,
+    slug: siblings[idx + 1].slug,
+  } : null;
+
+  const next = idx > 0 ? {
+    title: siblings[idx - 1].title,
+    category: siblings[idx - 1].category,
+    slug: siblings[idx - 1].slug,
+  } : null;
+
+  const related = siblings
+    .filter((p) => p.slug !== post.slug)
+    .slice(0, 3)
+    .map(({ contentHtml, ...rest }) => rest);
+
+  return { previous, next, related };
+}
+
 function generate() {
   const posts = loadPosts();
   const dataDir = path.join(root, "public", "data");
@@ -83,36 +121,21 @@ function generate() {
   }
   fs.mkdirSync(postsDir, { recursive: true });
 
-  const postsList = posts.map(({ contentHtml, ...rest }) => rest);
-  fs.writeFileSync(path.join(dataDir, "posts.json"), JSON.stringify(postsList));
-  console.log(`Generated posts.json (${postsList.length} posts)`);
+  const techPosts = posts.filter((p) => !PHARMA_CATEGORIES.includes(p.category));
+  const pharmaPosts = posts.filter((p) => PHARMA_CATEGORIES.includes(p.category));
 
-  const categories = CATEGORIES.map((slug) => {
-    const meta = CATEGORY_META[slug] || { title: slug, desc: "", icon: "Code" };
-    const count = posts.filter((p) => p.category === slug).length;
-    return { slug, ...meta, count };
-  });
-  fs.writeFileSync(path.join(dataDir, "categories.json"), JSON.stringify(categories));
-  console.log(`Generated categories.json (${categories.length} categories)`);
+  const techList = techPosts.map(({ contentHtml, ...rest }) => rest);
+  const pharmaList = pharmaPosts.map(({ contentHtml, ...rest }) => rest);
+  fs.writeFileSync(path.join(dataDir, "posts.json"), JSON.stringify(techList));
+  console.log(`Generated posts.json (${techList.length} tech posts)`);
+  fs.writeFileSync(path.join(dataDir, "posts-pharma.json"), JSON.stringify(pharmaList));
+  console.log(`Generated posts-pharma.json (${pharmaList.length} pharma posts)`);
 
-  posts.forEach((post, idx) => {
-    const previous = idx < posts.length - 1 ? {
-      title: posts[idx + 1].title,
-      category: posts[idx + 1].category,
-      slug: posts[idx + 1].slug,
-    } : null;
+  writeCategoryFile(dataDir, "categories.json", techPosts, TECH_CATEGORIES);
+  writeCategoryFile(dataDir, "categories-pharma.json", pharmaPosts, PHARMA_CATEGORIES);
 
-    const next = idx > 0 ? {
-      title: posts[idx - 1].title,
-      category: posts[idx - 1].category,
-      slug: posts[idx - 1].slug,
-    } : null;
-
-    const related = posts
-      .filter((p) => p.slug !== post.slug && (p.category === post.category || p.tags.some(t => post.tags.includes(t))))
-      .slice(0, 3)
-      .map(({ contentHtml, ...rest }) => rest);
-
+  posts.forEach((post) => {
+    const { previous, next, related } = buildMeta(posts, post);
     const postDir = path.join(postsDir, post.category);
     if (!fs.existsSync(postDir)) {
       fs.mkdirSync(postDir, { recursive: true });

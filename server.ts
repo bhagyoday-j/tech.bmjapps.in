@@ -48,6 +48,13 @@ const CATEGORIES = [
   "pharma"
 ];
 
+const PHARMA_CATEGORIES = ["pharma"];
+const TECH_CATEGORIES = CATEGORIES.filter((c) => !PHARMA_CATEGORIES.includes(c));
+
+const scopeOf = (value: unknown) => (value === "pharma" ? "pharma" : "tech");
+const inScope = (post: Post, scope: "tech" | "pharma") =>
+  scope === "pharma" ? PHARMA_CATEGORIES.includes(post.category) : !PHARMA_CATEGORIES.includes(post.category);
+
 const CATEGORY_META: Record<string, { title: string; desc: string; icon: string }> = {
   nodejs: { title: "Node.js", desc: "Server-side JavaScript runtime and scalable backend architectures.", icon: "Server" },
   nextjs: { title: "Next.js", desc: "Production grade React framework for static & dynamic web experiences.", icon: "Layers" },
@@ -141,10 +148,13 @@ if (process.env.NODE_ENV !== "production") {
   }, 5000); // Poll/reload files every 5s in development for seamless hot reloading!
 }
 
-// API: Get all posts
+// API: Get posts for one isolated section (tech by default, pharma on request)
 app.get("/api/posts", (req, res) => {
+  const scope = scopeOf(req.query.scope);
   // Return post list without html to keep response size optimal
-  const list = cachedPosts.map(({ contentHtml, ...rest }) => rest);
+  const list = cachedPosts
+    .filter((p) => inScope(p, scope))
+    .map(({ contentHtml, ...rest }) => rest);
   res.json(list);
 });
 
@@ -160,22 +170,25 @@ app.get("/api/posts/:category/:slug", (req, res) => {
   }
 
   const post = cachedPosts[postIndex];
-  
-  // Find related, previous, and next posts
-  const previous = postIndex < cachedPosts.length - 1 ? {
-    title: cachedPosts[postIndex + 1].title,
-    category: cachedPosts[postIndex + 1].category,
-    slug: cachedPosts[postIndex + 1].slug,
+
+  // Isolation: previous, next and related stay inside the same category.
+  const siblings = cachedPosts.filter((p) => p.category === post.category);
+  const siblingIndex = siblings.findIndex((p) => p.slug === post.slug);
+
+  const previous = siblingIndex < siblings.length - 1 ? {
+    title: siblings[siblingIndex + 1].title,
+    category: siblings[siblingIndex + 1].category,
+    slug: siblings[siblingIndex + 1].slug,
   } : null;
 
-  const next = postIndex > 0 ? {
-    title: cachedPosts[postIndex - 1].title,
-    category: cachedPosts[postIndex - 1].category,
-    slug: cachedPosts[postIndex - 1].slug,
+  const next = siblingIndex > 0 ? {
+    title: siblings[siblingIndex - 1].title,
+    category: siblings[siblingIndex - 1].category,
+    slug: siblings[siblingIndex - 1].slug,
   } : null;
 
-  const related = cachedPosts
-    .filter((p) => p.slug !== slug && (p.category === category || p.tags.some(t => post.tags.includes(t))))
+  const related = siblings
+    .filter((p) => p.slug !== slug)
     .slice(0, 3)
     .map(({ contentHtml, ...rest }) => rest);
 
@@ -187,9 +200,11 @@ app.get("/api/posts/:category/:slug", (req, res) => {
   });
 });
 
-// API: Get categories count and description
+// API: Get categories count and description for one isolated section
 app.get("/api/categories", (req, res) => {
-  const list = CATEGORIES.map((slug) => {
+  const scope = scopeOf(req.query.scope);
+  const slugs = scope === "pharma" ? PHARMA_CATEGORIES : TECH_CATEGORIES;
+  const list = slugs.map((slug) => {
     const meta = CATEGORY_META[slug] || { title: slug, desc: "", icon: "Code" };
     const count = cachedPosts.filter((p) => p.category === slug).length;
     return {
@@ -206,8 +221,9 @@ app.get("/api/search", (req, res) => {
   const q = (req.query.q as string || "").toLowerCase();
   const category = req.query.category as string || "";
   const tag = req.query.tag as string || "";
+  const scope = scopeOf(req.query.scope);
 
-  let results = cachedPosts;
+  let results = cachedPosts.filter((p) => inScope(p, scope));
 
   if (category) {
     results = results.filter((p) => p.category === category);
@@ -382,7 +398,7 @@ app.get("/feed.xml", (req, res) => {
   <lastBuildDate>${now}</lastBuildDate>
   <atom:link href="${siteUrl}/feed.xml" rel="self" type="application/rss+xml" />`;
 
-  cachedPosts.forEach((post) => {
+  cachedPosts.filter((post) => inScope(post, "tech")).forEach((post) => {
     const postUrl = `${siteUrl}/${post.category}/${post.slug}`;
     const escapedDesc = post.description
       .replace(/&/g, "&amp;")
