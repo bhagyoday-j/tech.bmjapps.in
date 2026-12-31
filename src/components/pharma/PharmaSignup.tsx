@@ -91,7 +91,7 @@ function PharmaSignupForm({ onNavigate, onAuthSuccess }: PharmaSignupProps) {
             Create account
           </h1>
           <p className="mt-2 text-sm text-wise-body">
-            Sign up with your name, email, and password to open pharmacy tools and articles.
+            Sign up with your name, email, and password to access pharmacy tools.
           </p>
 
           <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4" aria-busy={submitting}>

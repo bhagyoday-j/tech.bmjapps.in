@@ -33,7 +33,6 @@ export default function Navbar({
     ? [
         { name: "Pharma Hub", path: "/pharma" },
         { name: "Tools", path: "/pharma/tools" },
-        { name: "Articles", path: "/pharma/articles" },
         { name: "Ayurvedic Arogya Kundali", path: "/pharma/arogya-kundali" },
         ...(user
           ? [
@@ -213,15 +212,17 @@ export default function Navbar({
 
           {/* Utilities */}
           <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
-            <button
-              type="button"
-              onClick={() => setSearchOpen((open) => !open)}
-              className={iconButtonClass}
-              aria-label={searchOpen ? "Close search" : "Search posts"}
-              aria-expanded={searchOpen}
-            >
-              {searchOpen ? <X size={20} /> : <Search size={20} />}
-            </button>
+            {!isPharma && (
+              <button
+                type="button"
+                onClick={() => setSearchOpen((open) => !open)}
+                className={iconButtonClass}
+                aria-label={searchOpen ? "Close search" : "Search posts"}
+                aria-expanded={searchOpen}
+              >
+                {searchOpen ? <X size={20} /> : <Search size={20} />}
+              </button>
+            )}
 
             <button
               type="button"
@@ -246,7 +247,7 @@ export default function Navbar({
       </div>
 
       {/* Floating search overlay */}
-      {searchOpen && (
+      {searchOpen && !isPharma && (
         <div
           className={
             isPharma
@@ -261,7 +262,7 @@ export default function Navbar({
             <input
               id="navbar-search-input"
               type="text"
-              placeholder={isPharma ? "Search pharma guides..." : "Search articles, topics, or tags..."}
+              placeholder="Search articles, topics, or tags..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className={

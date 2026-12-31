@@ -1,8 +1,10 @@
 import React, { useMemo, useRef, useState } from "react";
 import {
+  ArrowRight,
   ArrowLeft,
   Check,
   ClipboardCopy,
+  FlaskConical,
   Info,
   Leaf,
   Lock,
@@ -637,6 +639,34 @@ export default function ArogyaKundali({ onNavigate }: ArogyaKundaliProps) {
           Ayurvedic Arogya Kundali is an educational screening aid for Ayurvedic practitioners and
           students. Scores are calculated on this device and are not sent to any server.
         </p>
+
+        <button
+          type="button"
+          onClick={() => onNavigate("/pharma/tools")}
+          className="w-full overflow-hidden rounded-[24px] border border-[#e3d9c6] bg-white text-left transition-colors hover:bg-[#f7f1e3] cursor-pointer grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] dark:border-[#2c3e33] dark:bg-[#16231d] dark:hover:bg-[#1b2c24]"
+        >
+          <img
+            src="/images/pharma/pharma-tools-hero.png"
+            alt="Pharmaceutical calculators and measuring tools"
+            className="h-48 w-full object-cover sm:h-full sm:min-h-[220px]"
+            loading="lazy"
+          />
+          <div className="p-5 sm:p-7 flex flex-col items-start justify-center">
+            <span className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#1d4a37] dark:text-[#9fe870]">
+              <FlaskConical size={15} /> Pharmacy resources
+            </span>
+            <h2 className="mt-2 font-display font-black text-xl sm:text-2xl text-[#143b2b] dark:text-[#eef6ec]">
+              Pharma Tools
+            </h2>
+            <p className="mt-2 text-sm sm:text-base leading-relaxed text-[#4a5a50] dark:text-[#b9c9be]">
+              Browse calculators for dosage, solutions, powder flow, and pharmaceutical
+              calculations.
+            </p>
+            <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#1d4a37] dark:text-[#9fe870]">
+              Explore Tools <ArrowRight size={16} />
+            </span>
+          </div>
+        </button>
       </div>
 
       {/* ===== Reset confirmation dialog ===== */}

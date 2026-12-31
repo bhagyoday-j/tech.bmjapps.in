@@ -15,14 +15,8 @@ const TECH_TOPICS = ["nodejs", "nextjs", "react", "cybersecurity", "devops", "ai
 const PHARMA_LINKS = [
   { name: "Pharma & Healthcare Hub", path: "/pharma" },
   { name: "All Pharma Tools", path: "/pharma/tools" },
-  { name: "Pharma Articles", path: "/pharma/articles" },
   { name: "Angle of Repose Calculator", path: "/pharma/cone-angle-calculator" },
   { name: "Ayurvedic Arogya Kundali", path: "/pharma/arogya-kundali" },
-];
-
-const PHARMA_DISCOVER_LINKS = [
-  { name: "Care topics", path: "/pharma#topics" },
-  { name: "Latest pharma guides", path: "/pharma/articles" },
 ];
 
 const SITE_LINKS = [
@@ -90,7 +84,7 @@ export default function Footer({ onNavigate, currentPath = "", user = null, onLo
           }
         >
           {isPharma
-            ? "Clear, practical health and pharmacy guides, plus free tools for students, pharmacists, and researchers."
+            ? "Practical pharmacy tools for students, pharmacists, and researchers."
             : "An engineering-first publication with production-ready blueprints, system design guides, security audits, and modern dev stacks."}
         </p>
         <a
@@ -134,56 +128,51 @@ export default function Footer({ onNavigate, currentPath = "", user = null, onLo
       </div>
 
       {/* Column 3: section-only links (no cross-section links) */}
-      <div>
-        <h3 className={headingClass}>
-          {isPharma ? (user || LOGIN_ENABLED ? "Pharma account" : "Explore pharma") : "Explore"}
-        </h3>
-        <ul className="space-y-1">
-          {isPharma ? (
-            <>
-              {pharmaAccountLinks.map((link) => (
-                <li key={link.name}>
-                  <button type="button" onClick={() => onNavigate(link.path)} className={linkButtonClass}>
-                    {link.name}
-                  </button>
-                </li>
-              ))}
-              {user && onLogout && (
+      {(!isPharma || pharmaAccountLinks.length > 0) && (
+        <div>
+          <h3 className={headingClass}>
+            {isPharma ? (user || LOGIN_ENABLED ? "Pharma account" : "Explore pharma") : "Explore"}
+          </h3>
+          <ul className="space-y-1">
+            {isPharma ? (
+              <>
+                {pharmaAccountLinks.map((link) => (
+                  <li key={link.name}>
+                    <button type="button" onClick={() => onNavigate(link.path)} className={linkButtonClass}>
+                      {link.name}
+                    </button>
+                  </li>
+                ))}
+                {user && onLogout && (
+                  <li>
+                    <button type="button" onClick={onLogout} className={linkButtonClass}>
+                      Log out
+                    </button>
+                  </li>
+                )}
+              </>
+            ) : (
+              <>
                 <li>
-                  <button type="button" onClick={onLogout} className={linkButtonClass}>
-                    Log out
+                  <button type="button" onClick={() => onNavigate("/categories")} className={linkButtonClass}>
+                    All Categories
                   </button>
                 </li>
-              )}
-              {PHARMA_DISCOVER_LINKS.map((link) => (
-                <li key={link.name}>
-                  <button type="button" onClick={() => onNavigate(link.path)} className={linkButtonClass}>
-                    {link.name}
+                <li>
+                  <button type="button" onClick={() => onNavigate("/about")} className={linkButtonClass}>
+                    About tech.bmjapps.in
                   </button>
                 </li>
-              ))}
-            </>
-          ) : (
-            <>
-              <li>
-                <button type="button" onClick={() => onNavigate("/categories")} className={linkButtonClass}>
-                  All Categories
-                </button>
-              </li>
-              <li>
-                <button type="button" onClick={() => onNavigate("/about")} className={linkButtonClass}>
-                  About tech.bmjapps.in
-                </button>
-              </li>
-              <li>
-                <button type="button" onClick={() => onNavigate("/contact")} className={linkButtonClass}>
-                  Contact
-                </button>
-              </li>
-            </>
-          )}
-        </ul>
-      </div>
+                <li>
+                  <button type="button" onClick={() => onNavigate("/contact")} className={linkButtonClass}>
+                    Contact
+                  </button>
+                </li>
+              </>
+            )}
+          </ul>
+        </div>
+      )}
 
       {/* Column 4: site links (pharma keeps only pharma-safe links) */}
       {!isPharma && (
@@ -207,7 +196,17 @@ export default function Footer({ onNavigate, currentPath = "", user = null, onLo
     return (
       <footer id="app-footer" aria-label="Footer" className="bg-wise-ink text-wise-sage font-sans">
         <div className="max-w-[1200px] mx-auto px-4 sm:px-8 py-12">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-8">{columns}</div>
+          <div
+            className={`grid grid-cols-1 ${
+              isPharma
+                ? pharmaAccountLinks.length > 0
+                  ? "sm:grid-cols-3"
+                  : "sm:grid-cols-2"
+                : "sm:grid-cols-2 lg:grid-cols-4"
+            } gap-8`}
+          >
+            {columns}
+          </div>
 
           <div className="mt-10 pt-6 border-t border-wise-sage/15 space-y-2 text-xs text-wise-sage/70">
             <p className="max-w-4xl">

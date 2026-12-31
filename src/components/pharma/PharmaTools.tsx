@@ -1,5 +1,5 @@
 import React from "react";
-import { ArrowLeft, ArrowRight, FlaskConical, Leaf } from "lucide-react";
+import { ArrowLeft, ArrowRight, FlaskConical } from "lucide-react";
 import { PHARMA_TOOLS } from "../../lib/pharmaCalculators";
 import PharmaToolsGrid from "./PharmaToolsGrid";
 
@@ -56,40 +56,40 @@ export default function PharmaTools({ onNavigate }: PharmaToolsProps) {
 
       {/* ===== Tools list ===== */}
       <main className="max-w-[1200px] mx-auto px-5 sm:px-8 pt-10 sm:pt-12">
-        <button
-          type="button"
-          onClick={() => onNavigate("/pharma/arogya-kundali")}
-          className="w-full mb-6 text-left rounded-[24px] border border-wise-ink/10 bg-wise-canvas hover:bg-wise-green-pale p-5 sm:p-6 transition-colors flex flex-col sm:flex-row sm:items-center gap-4 sm:justify-between cursor-pointer group"
-        >
-          <div className="flex items-start gap-4">
-            <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-wise-green text-wise-ink">
-              <Leaf size={22} />
-            </span>
-            <div>
-              <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-wise-ink-deep">
-                New assessment tool
-              </span>
-              <h2 className="mt-1 text-lg sm:text-xl font-semibold tracking-[-0.01em] text-wise-ink">
-                Ayurvedic Arogya Kundali – Patient Dosha Analysis
-              </h2>
-              <p className="mt-1.5 text-sm leading-relaxed text-wise-body max-w-2xl">
-                A 30-question Tridosha screening for Prakriti and Vikriti. Instant results,
-                private to your browser.
-              </p>
-            </div>
-          </div>
-          <span className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-wise-ink-deep">
-            Open assessment
-            <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" />
-          </span>
-        </button>
-
         <PharmaToolsGrid onNavigate={onNavigate} />
 
         <p className="mt-8 text-sm text-wise-mute">
           For education and lab use. Always check units and follow local guidelines before you use
           a result in practice.
         </p>
+
+        <button
+          type="button"
+          onClick={() => onNavigate("/pharma/arogya-kundali")}
+          className="mt-8 w-full overflow-hidden rounded-[24px] border border-wise-ink/10 bg-wise-canvas text-left transition-colors hover:bg-wise-green-pale cursor-pointer grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]"
+        >
+          <img
+            src="/images/pharma/arogya-kundali-doshas.png"
+            alt="The three Ayurvedic doshas: Vata, Pitta, and Kapha"
+            className="h-48 w-full object-cover sm:h-full sm:min-h-[220px]"
+            loading="lazy"
+          />
+          <div className="p-5 sm:p-7 flex flex-col items-start justify-center">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-wise-ink-deep">
+              Assessment tool
+            </span>
+            <h2 className="mt-2 font-display font-black text-xl sm:text-2xl text-wise-ink">
+              Ayurvedic Arogya Kundali
+            </h2>
+            <p className="mt-2 text-sm sm:text-base leading-relaxed text-wise-body">
+              Complete a 30-question Tridosha assessment and view your results privately in your
+              browser.
+            </p>
+            <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-wise-ink-deep">
+              Start Assessment <ArrowRight size={16} />
+            </span>
+          </div>
+        </button>
 
         <div className="mt-8">
           <button

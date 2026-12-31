@@ -12,8 +12,6 @@ import Footer from "./components/Footer";
 import BlogCard from "./components/BlogCard";
 import PharmaHub from "./components/pharma/PharmaHub";
 import PharmaTools from "./components/pharma/PharmaTools";
-import PharmaArticles from "./components/pharma/PharmaArticles";
-import PharmaArticle from "./components/pharma/PharmaArticle";
 import ConeAngleCalculator from "./components/pharma/ConeAngleCalculator";
 import ProfessorProfile from "./components/pharma/ProfessorProfile";
 import PharmaCalculator from "./components/pharma/PharmaCalculator";
@@ -69,8 +67,6 @@ export default function App() {
   const [currentPath, setCurrentPath] = useState(window.location.pathname);
   const [posts, setPosts] = useState<Post[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
-  const [pharmaPosts, setPharmaPosts] = useState<Post[]>([]);
-  const [pharmaSearchQuery, setPharmaSearchQuery] = useState("");
   const [session, setSession] = useState<StoredSession | null>(() => loadSession());
   const [activePost, setActivePost] = useState<Post | null>(null);
   const [activePostMeta, setActivePostMeta] = useState<{ previous: any; next: any; related: Post[] } | null>(null);
@@ -125,13 +121,8 @@ export default function App() {
     e.preventDefault();
     if (errorSearch.trim()) {
       trackEvent("search", { search_term: errorSearch.trim(), source: "404" });
-      if (currentPath === "/pharma" || currentPath.startsWith("/pharma/")) {
-        setPharmaSearchQuery(errorSearch.trim());
-        navigate("/pharma/articles");
-      } else {
-        setSearchQuery(errorSearch);
-        navigate("/");
-      }
+      setSearchQuery(errorSearch);
+      navigate("/");
     }
   };
 
@@ -204,9 +195,6 @@ export default function App() {
       setSelectedTag("");
       setSelectedCategory("");
     }
-    if (pathname !== "/pharma/articles") {
-      setPharmaSearchQuery("");
-    }
     if (hash) {
       window.setTimeout(() => {
         document.getElementById(hash)?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -247,17 +235,12 @@ export default function App() {
   useEffect(() => {
     const fetchMetadata = async () => {
       try {
-        const [postsData, catsData, pharmaPostsData] = await Promise.all([
+        const [postsData, catsData] = await Promise.all([
           fetchJson<any[]>("/api/posts?scope=tech", "/data/posts.json"),
-          fetchJson<any[]>("/api/categories?scope=tech", "/data/categories.json"),
-          fetchJson<any[]>("/api/posts?scope=pharma", "/data/posts-pharma.json")
+          fetchJson<any[]>("/api/categories?scope=tech", "/data/categories.json")
         ]);
-        // Keep the two sections isolated even if an endpoint returns mixed data.
         if (postsData) setPosts(postsData.filter((p) => p.category !== "pharma"));
         if (catsData) setCategories(catsData.filter((c) => c.slug !== "pharma"));
-        if (pharmaPostsData) {
-          setPharmaPosts(pharmaPostsData.filter((p) => p.category === "pharma"));
-        }
       } catch (err) {
         console.error("Failed to load initial metadata", err);
       } finally {
@@ -282,7 +265,13 @@ export default function App() {
       ["login", "signup", "admin"].includes(segments[1]);
 
     // Check if matching /[category]/[slug]
-    if (segments.length === 2 && segments[0] !== "categories" && !isStaticPharmaTool && !isPharmaAuthPage) {
+    if (
+      segments.length === 2 &&
+      segments[0] !== "categories" &&
+      segments[0] !== "pharma" &&
+      !isStaticPharmaTool &&
+      !isPharmaAuthPage
+    ) {
       const [category, slug] = segments;
       const fetchFullPost = async () => {
         setLoading(true);
@@ -429,7 +418,7 @@ export default function App() {
         keywords = "contact tech blog, editorial desk, support, programming feedback, tech news tips";
       } else if (page === "pharma") {
         title = "Pharmaceutical Calculations for Standardization of Dosage Form";
-        description = "Clear, practical guides on pharmacy, pharmacology, medicine safety, public health, vaccines, and digital health for students, pharmacists, and clinicians.";
+        description = "Pharmaceutical calculation tools and Ayurvedic health assessments for students, pharmacists, and clinicians.";
         keywords = "pharma, pharmacy, medicine, healthcare, pharmacology, medication safety, antibiotics, vaccines, digital health, public health";
       } else if (isSpecial(page)) {
         title = `${page.charAt(0).toUpperCase() + page.slice(1).replace("-", " ")} | tech.bmjapps.in Guidelines`;
@@ -808,7 +797,6 @@ export default function App() {
   const isCategoryPage = segments.length === 1 && ![ "categories", "about", "contact", "privacy-policy", "terms", "disclaimer", "500", "pharma" ].includes(segments[0]);
   const isPharmaPath = currentPath === "/pharma" || currentPath.startsWith("/pharma/");
   const isPharmaToolsPath = currentPath === "/pharma/tools";
-  const isPharmaArticlesPath = currentPath === "/pharma/articles";
   const isCalculatorPath = currentPath === "/pharma/cone-angle-calculator";
   const isProfilePath = currentPath === "/pharma/prof/n-g-sutar";
   const isPharmaAuthPath = ["/pharma/login", "/pharma/signup", "/pharma/admin"].includes(currentPath);
@@ -838,7 +826,6 @@ export default function App() {
       const isSpecialCategory = ["categories"].includes(cat);
       if (
         !isPharmaToolsPath &&
-        !isPharmaArticlesPath &&
         !isCalculatorPath &&
         !isArogyaKundaliPath &&
         !isProfilePath &&
@@ -881,15 +868,10 @@ export default function App() {
         onNavigate={navigate}
         onSearch={(q) => {
           trackEvent("search", { search_term: q, source: "navbar" });
-          if (isPharmaPath) {
-            setPharmaSearchQuery(q);
-            navigate("/pharma/articles");
-          } else {
-            setSearchQuery(q);
-            setSelectedCategory("");
-            setSelectedTag("");
-            navigate("/");
-          }
+          setSearchQuery(q);
+          setSelectedCategory("");
+          setSelectedTag("");
+          navigate("/");
         }}
         darkMode={darkMode}
         onToggleDarkMode={toggleDarkMode}
@@ -1058,7 +1040,7 @@ export default function App() {
           </div>
         ) : segments[0] === "pharma" ? (
           segments.length === 1 ? (
-            <PharmaHub posts={pharmaPosts} onNavigate={navigate} />
+            <PharmaHub onNavigate={navigate} />
           ) : currentPath === "/pharma/login" ? (
             <PharmaLogin
               onNavigate={navigate}
@@ -1075,13 +1057,6 @@ export default function App() {
             />
           ) : isPharmaToolsPath ? (
             <PharmaTools onNavigate={navigate} />
-          ) : isPharmaArticlesPath ? (
-            <PharmaArticles
-              posts={pharmaPosts}
-              onNavigate={navigate}
-              searchQuery={pharmaSearchQuery}
-              onClearSearch={() => setPharmaSearchQuery("")}
-            />
           ) : isArogyaKundaliPath ? (
             <ArogyaKundali onNavigate={navigate} />
           ) : isCalculatorPath ? (
@@ -1095,16 +1070,6 @@ export default function App() {
           ) : activePharmaCalculator ? (
             (session || !LOGIN_ENABLED) ? (
               <PharmaCalculator calculator={activePharmaCalculator} onNavigate={navigate} />
-            ) : (
-              <PharmaAuthGate currentPath={currentPath} onNavigate={navigate} />
-            )
-          ) : activePost && activePost.category === "pharma" ? (
-            (session || !LOGIN_ENABLED) ? (
-              <PharmaArticle
-                post={activePost}
-                meta={activePostMeta}
-                onNavigate={navigate}
-              />
             ) : (
               <PharmaAuthGate currentPath={currentPath} onNavigate={navigate} />
             )

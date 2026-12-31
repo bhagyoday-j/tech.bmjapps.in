@@ -25,7 +25,7 @@ export default function PharmaAuthGate({ currentPath, onNavigate }: PharmaAuthGa
           Login required
         </h1>
         <p className="mt-3 text-sm sm:text-base text-wise-body">
-          Log in or create an account to access pharmacy tools and articles.
+          Log in or create an account to access pharmacy tools.
         </p>
         <div className="mt-7 space-y-3">
           <button

@@ -21,8 +21,8 @@ export default function LoginDisabledNotice({ onNavigate }: LoginDisabledNoticeP
           Login is temporarily disabled
         </h1>
         <p className="mt-3 text-sm sm:text-base text-wise-body">
-          Login and sign up are turned off for a short period. You can use pharma tools and
-          articles without an account.
+          Login and sign up are turned off for a short period. You can still use pharma tools
+          without an account.
         </p>
         <button
           type="button"

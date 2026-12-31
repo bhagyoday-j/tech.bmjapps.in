@@ -91,7 +91,7 @@ function PharmaLoginForm({ onNavigate, onAuthSuccess, currentUser }: PharmaLogin
             Log in
           </h1>
           <p className="mt-2 text-sm text-wise-body">
-            Log in to access pharmacy tools and articles.
+            Log in to access your pharmacy tools.
           </p>
 
           <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4" aria-busy={submitting}>
