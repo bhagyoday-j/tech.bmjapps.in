@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Search, Sun, Moon, Menu, X, Terminal, Pill, LogOut } from "lucide-react";
 import { AuthUser } from "../lib/api";
+import { LOGIN_ENABLED } from "../lib/featureFlags";
 
 interface NavbarProps {
   currentPath: string;
@@ -26,12 +27,15 @@ export default function Navbar({
   const [searchQuery, setSearchQuery] = useState("");
 
   const isPharma = currentPath === "/pharma" || currentPath.startsWith("/pharma/");
+  // The Arogya Kundali page has a dark theme; apply dark navbar styles only there.
+  const isArogyaPage = currentPath === "/pharma/arogya-kundali";
 
   // Tech and Pharma navigation are fully isolated from each other.
   const navLinks = isPharma
     ? [
         { name: "Pharma Hub", path: "/pharma" },
         { name: "Tools", path: "/pharma#pharma-tools" },
+        { name: "Ayurvedic Arogya Kundali", path: "/pharma/arogya-kundali" },
         ...(user
           ? [
               {
@@ -39,10 +43,12 @@ export default function Navbar({
                 path: user.role === "admin" ? "/pharma/admin" : "/pharma/prof/n-g-sutar",
               },
             ]
-          : [
+          : LOGIN_ENABLED
+          ? [
               { name: "Login", path: "/pharma/login" },
               { name: "Sign Up", path: "/pharma/signup" },
-            ]),
+            ]
+          : []),
       ]
     : [
         { name: "Categories", path: "/categories" },
@@ -97,6 +103,7 @@ export default function Navbar({
           currentPath !== "/pharma/login" &&
           currentPath !== "/pharma/signup" &&
           currentPath !== "/pharma/admin" &&
+          currentPath !== "/pharma/arogya-kundali" &&
           currentPath.split("/").filter(Boolean).length === 2);
       return base === "/pharma" ? isToolPage : false;
     }
@@ -106,15 +113,21 @@ export default function Navbar({
   };
 
   const iconButtonClass = isPharma
-    ? "inline-flex h-10 w-10 items-center justify-center rounded-full text-wise-ink hover:bg-wise-green-pale transition-colors cursor-pointer"
+    ? `inline-flex h-10 w-10 items-center justify-center rounded-full text-wise-ink hover:bg-wise-green-pale transition-colors cursor-pointer ${
+        isArogyaPage ? "dark:text-[#dbe7dc] dark:hover:bg-[#1f332a]" : ""
+      }`
     : "inline-flex h-10 w-10 items-center justify-center rounded-[8px] text-sentry-muted hover:text-white hover:bg-white/10 transition-colors cursor-pointer";
 
   const linkClass = (isActive: boolean) =>
     isPharma
       ? `px-4 py-2.5 rounded-full text-sm font-semibold transition-colors cursor-pointer min-h-[40px] ${
           isActive
-            ? "bg-wise-green-pale text-wise-ink-deep"
-            : "text-wise-ink hover:bg-wise-green-pale/70"
+            ? `bg-wise-green-pale text-wise-ink-deep ${
+                isArogyaPage ? "dark:bg-[#243f33] dark:text-[#d7ecd9]" : ""
+              }`
+            : `text-wise-ink hover:bg-wise-green-pale/70 ${
+                isArogyaPage ? "dark:text-[#c7d6ca] dark:hover:bg-[#1f332a]" : ""
+              }`
         }`
       : `px-3 py-2.5 rounded-[8px] text-[13px] font-medium uppercase tracking-[0.2px] transition-colors cursor-pointer min-h-[40px] ${
           isActive
@@ -126,8 +139,12 @@ export default function Navbar({
     isPharma
       ? `flex w-full items-center text-left px-4 py-3 rounded-full text-base font-semibold transition cursor-pointer min-h-[44px] ${
           isActive
-            ? "bg-wise-green-pale text-wise-ink-deep"
-            : "text-wise-ink hover:bg-wise-green-pale/70"
+            ? `bg-wise-green-pale text-wise-ink-deep ${
+                isArogyaPage ? "dark:bg-[#243f33] dark:text-[#d7ecd9]" : ""
+              }`
+            : `text-wise-ink hover:bg-wise-green-pale/70 ${
+                isArogyaPage ? "dark:text-[#c7d6ca] dark:hover:bg-[#1f332a]" : ""
+              }`
         }`
       : `flex w-full items-center text-left px-3 py-3 rounded-[8px] text-sm font-medium uppercase tracking-[0.2px] transition cursor-pointer min-h-[44px] ${
           isActive
@@ -141,7 +158,9 @@ export default function Navbar({
       aria-label="Main navigation"
       className={
         isPharma
-          ? "sticky top-0 z-50 w-full bg-wise-canvas border-b border-wise-ink/10 font-sans"
+          ? `sticky top-0 z-50 w-full bg-wise-canvas border-b border-wise-ink/10 font-sans ${
+              isArogyaPage ? "dark:bg-[#101a15] dark:border-[#2c3e33]" : ""
+            }`
           : "sticky top-0 z-50 w-full border-b border-sentry-hairline bg-sentry-night/95 backdrop-blur-md font-ui text-white"
       }
     >
@@ -244,7 +263,9 @@ export default function Navbar({
         <div
           className={
             isPharma
-              ? "absolute top-16 left-0 w-full bg-wise-canvas border-b border-wise-ink/10 px-4 sm:px-8 py-4 font-sans"
+              ? `absolute top-16 left-0 w-full bg-wise-canvas border-b border-wise-ink/10 px-4 sm:px-8 py-4 font-sans ${
+                  isArogyaPage ? "dark:bg-[#101a15] dark:border-[#2c3e33]" : ""
+                }`
               : "absolute top-16 left-0 w-full bg-sentry-night border-b border-sentry-hairline px-4 sm:px-6 py-4 shadow-xl"
           }
         >
@@ -260,7 +281,11 @@ export default function Navbar({
               onChange={(e) => setSearchQuery(e.target.value)}
               className={
                 isPharma
-                  ? "flex-1 min-w-0 px-4 py-3 rounded-[12px] border border-wise-ink bg-wise-canvas text-wise-ink placeholder:text-wise-mute focus:outline-none focus:ring-4 focus:ring-wise-green/60 transition"
+                  ? `flex-1 min-w-0 px-4 py-3 rounded-[12px] border border-wise-ink bg-wise-canvas text-wise-ink placeholder:text-wise-mute focus:outline-none focus:ring-4 focus:ring-wise-green/60 transition ${
+                      isArogyaPage
+                        ? "dark:border-[#3a5044] dark:bg-[#17241e] dark:text-[#e4efe5] dark:placeholder:text-[#8fa095]"
+                        : ""
+                    }`
                   : "flex-1 min-w-0 px-3 py-2.5 rounded-[6px] border border-sentry-hairline bg-sentry-ink text-white placeholder:text-sentry-muted focus:outline-none focus:ring-2 focus:ring-[#9dc1f5] transition"
               }
               autoFocus
@@ -284,7 +309,9 @@ export default function Navbar({
         <div
           className={
             isPharma
-              ? "md:hidden bg-wise-canvas border-b border-wise-ink/10 px-4 sm:px-8 pt-2 pb-4 space-y-1 font-sans"
+              ? `md:hidden bg-wise-canvas border-b border-wise-ink/10 px-4 sm:px-8 pt-2 pb-4 space-y-1 font-sans ${
+                  isArogyaPage ? "dark:bg-[#101a15] dark:border-[#2c3e33]" : ""
+                }`
               : "md:hidden bg-sentry-night border-b border-sentry-hairline px-4 sm:px-6 pt-2 pb-4 space-y-1"
           }
         >

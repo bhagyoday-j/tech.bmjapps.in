@@ -1,6 +1,7 @@
 import React from "react";
 import { Terminal, Mail, Pill } from "lucide-react";
 import { AuthUser } from "../lib/api";
+import { LOGIN_ENABLED } from "../lib/featureFlags";
 
 interface FooterProps {
   onNavigate: (path: string) => void;
@@ -15,6 +16,7 @@ const PHARMA_LINKS = [
   { name: "Pharma & Healthcare Hub", path: "/pharma" },
   { name: "All Pharma Tools", path: "/pharma#pharma-tools" },
   { name: "Angle of Repose Calculator", path: "/pharma/cone-angle-calculator" },
+  { name: "Ayurvedic Arogya Kundali", path: "/pharma/arogya-kundali" },
 ];
 
 const PHARMA_DISCOVER_LINKS = [
@@ -51,10 +53,12 @@ export default function Footer({ onNavigate, currentPath = "", user = null, onLo
           path: user.role === "admin" ? "/pharma/admin" : "/pharma/prof/n-g-sutar",
         },
       ]
-    : [
+    : LOGIN_ENABLED
+    ? [
         { name: "Log in", path: "/pharma/login" },
         { name: "Create account", path: "/pharma/signup" },
-      ];
+      ]
+    : [];
 
   const columns = (
     <>
@@ -142,7 +146,9 @@ export default function Footer({ onNavigate, currentPath = "", user = null, onLo
 
       {/* Column 3: section-only links (no cross-section links) */}
       <div>
-        <h3 className={headingClass}>{isPharma ? "Pharma account" : "Explore"}</h3>
+        <h3 className={headingClass}>
+          {isPharma ? (user || LOGIN_ENABLED ? "Pharma account" : "Explore pharma") : "Explore"}
+        </h3>
         <ul className="space-y-1">
           {isPharma ? (
             <>

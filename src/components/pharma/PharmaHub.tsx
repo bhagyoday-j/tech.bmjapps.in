@@ -9,6 +9,7 @@ import {
   Clock,
   FlaskConical,
   HeartPulse,
+  Leaf,
   MonitorSmartphone,
   ShieldCheck,
   Syringe,
@@ -405,6 +406,34 @@ export default function PharmaHub({
               {PHARMA_TOOLS.length} tools
             </span>
           </div>
+
+          <button
+            type="button"
+            onClick={() => onNavigate("/pharma/arogya-kundali")}
+            className="w-full mb-6 text-left rounded-[24px] border border-wise-ink/10 bg-wise-sage hover:bg-wise-green-pale p-5 sm:p-6 transition-colors flex flex-col sm:flex-row sm:items-center gap-4 sm:justify-between cursor-pointer group"
+          >
+            <div className="flex items-start gap-4">
+              <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-wise-green text-wise-ink">
+                <Leaf size={22} />
+              </span>
+              <div>
+                <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-wise-ink-deep">
+                  New assessment tool
+                </span>
+                <h3 className="mt-1 text-lg sm:text-xl font-semibold tracking-[-0.01em] text-wise-ink">
+                  Ayurvedic Arogya Kundali – Patient Dosha Analysis
+                </h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-wise-body max-w-2xl">
+                  A 30-question Tridosha screening for Prakriti and Vikriti. Instant results,
+                  private to your browser.
+                </p>
+              </div>
+            </div>
+            <span className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-wise-ink-deep">
+              Open assessment
+              <ArrowRight size={15} className="transition-transform group-hover:translate-x-1" />
+            </span>
+          </button>
 
           <PharmaToolsGrid onNavigate={onNavigate} />
 

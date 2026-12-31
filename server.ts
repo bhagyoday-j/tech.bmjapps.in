@@ -338,6 +338,12 @@ app.get("/sitemap.xml", (req, res) => {
   // Pharma tools and faculty profiles
   xml += `
   <url>
+    <loc>${siteUrl}/pharma/arogya-kundali</loc>
+    <lastmod>${now}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>${siteUrl}/pharma/cone-angle-calculator</loc>
     <lastmod>${now}</lastmod>
     <changefreq>monthly</changefreq>

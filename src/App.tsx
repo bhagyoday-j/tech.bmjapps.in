@@ -19,6 +19,9 @@ import PharmaLogin from "./components/pharma/PharmaLogin";
 import PharmaSignup from "./components/pharma/PharmaSignup";
 import PharmaAdmin from "./components/pharma/PharmaAdmin";
 import PharmaAuthGate from "./components/pharma/PharmaAuthGate";
+import ArogyaKundali from "./components/pharma/ArogyaKundali";
+import LoginDisabledNotice from "./components/pharma/LoginDisabledNotice";
+import { LOGIN_ENABLED } from "./lib/featureFlags";
 import { trackEvent, trackPageView } from "./lib/analytics";
 import { getPharmaCalculator } from "./lib/pharmaCalculators";
 import {
@@ -255,6 +258,7 @@ export default function App() {
     // Static pharma tool and account pages are not articles.
     const isStaticPharmaTool =
       currentPath === "/pharma/cone-angle-calculator" ||
+      currentPath === "/pharma/arogya-kundali" ||
       (segments[0] === "pharma" && segments.length === 2 && !!getPharmaCalculator(segments[1]));
     const isPharmaAuthPage =
       segments[0] === "pharma" &&
@@ -380,6 +384,11 @@ export default function App() {
       description = calculatorDef.description;
       keywords = `${calculatorDef.name.toLowerCase()}, pharma calculator, pharmacy calculator, ${calculatorDef.category.toLowerCase()}, pharma tools, tech.bmjapps.in`;
       ogImage = "https://tech.bmjapps.in/images/pharma/clinical-pharmacy.svg";
+    } else if (currentPath === "/pharma/arogya-kundali") {
+      title = "Ayurvedic Arogya Kundali | Patient Dosha Analysis | tech.bmjapps.in";
+      description = "Ayurvedic Arogya Kundali is a free questionnaire-based Tridosha assessment for Vata, Pitta and Kapha. Instant Prakriti and Vikriti screening for Ayurvedic practitioners and students.";
+      keywords = "ayurvedic arogya kundali, tridosha assessment, prakriti, vikriti, vata pitta kapha, ayurveda questionnaire, dosha analysis";
+      ogImage = "https://tech.bmjapps.in/images/pharma/arogya-kundali-doshas.png";
     } else if (currentPath === "/pharma/cone-angle-calculator") {
       title = "Angle of Repose Calculator | Pharmaceutical Calculations for Standardization of Dosage Form";
       description = "Measure the angle of repose of a powder cone from a camera image or photo. Get the cone angle, height, and diameter from the analysis server.";
@@ -785,6 +794,7 @@ export default function App() {
   const isCalculatorPath = currentPath === "/pharma/cone-angle-calculator";
   const isProfilePath = currentPath === "/pharma/prof/n-g-sutar";
   const isPharmaAuthPath = ["/pharma/login", "/pharma/signup", "/pharma/admin"].includes(currentPath);
+  const isArogyaKundaliPath = currentPath === "/pharma/arogya-kundali";
   const activePharmaCalculator =
     segments[0] === "pharma" && segments.length === 2
       ? getPharmaCalculator(segments[1])
@@ -810,6 +820,7 @@ export default function App() {
       const isSpecialCategory = ["categories"].includes(cat);
       if (
         !isCalculatorPath &&
+        !isArogyaKundaliPath &&
         !isProfilePath &&
         !isPharmaAuthPath &&
         !activePharmaCalculator &&
@@ -1047,8 +1058,10 @@ export default function App() {
               onNavigate={navigate}
               onSessionInvalid={handleSessionInvalid}
             />
+          ) : isArogyaKundaliPath ? (
+            <ArogyaKundali onNavigate={navigate} />
           ) : isCalculatorPath ? (
-            session ? (
+            (session || !LOGIN_ENABLED) ? (
               <ConeAngleCalculator onNavigate={navigate} />
             ) : (
               <PharmaAuthGate currentPath={currentPath} onNavigate={navigate} />
@@ -1056,13 +1069,13 @@ export default function App() {
           ) : isProfilePath ? (
             <ProfessorProfile onNavigate={navigate} />
           ) : activePharmaCalculator ? (
-            session ? (
+            (session || !LOGIN_ENABLED) ? (
               <PharmaCalculator calculator={activePharmaCalculator} onNavigate={navigate} />
             ) : (
               <PharmaAuthGate currentPath={currentPath} onNavigate={navigate} />
             )
           ) : activePost && activePost.category === "pharma" ? (
-            session ? (
+            (session || !LOGIN_ENABLED) ? (
               <PharmaArticle
                 post={activePost}
                 meta={activePostMeta}

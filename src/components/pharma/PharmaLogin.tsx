@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import { ArrowRight, Eye, EyeOff, Lock, Mail, ShieldCheck } from "lucide-react";
 import { AuthUser, loginPharma } from "../../lib/api";
+import { LOGIN_ENABLED } from "../../lib/featureFlags";
+import LoginDisabledNotice from "./LoginDisabledNotice";
 
 interface PharmaLoginProps {
   onNavigate: (path: string) => void;
@@ -8,7 +10,7 @@ interface PharmaLoginProps {
   currentUser?: AuthUser | null;
 }
 
-export default function PharmaLogin({ onNavigate, onAuthSuccess, currentUser }: PharmaLoginProps) {
+function PharmaLoginForm({ onNavigate, onAuthSuccess, currentUser }: PharmaLoginProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -180,4 +182,11 @@ export default function PharmaLogin({ onNavigate, onAuthSuccess, currentUser }: 
       </div>
     </div>
   );
+}
+
+export default function PharmaLogin(props: PharmaLoginProps) {
+  if (!LOGIN_ENABLED) {
+    return <LoginDisabledNotice onNavigate={props.onNavigate} />;
+  }
+  return <PharmaLoginForm {...props} />;
 }

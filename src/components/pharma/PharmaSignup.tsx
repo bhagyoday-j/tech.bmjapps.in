@@ -1,13 +1,15 @@
 import React, { useEffect, useRef, useState } from "react";
 import { ArrowRight, Eye, EyeOff, Lock, Mail, User } from "lucide-react";
 import { AuthUser, signupPharma } from "../../lib/api";
+import { LOGIN_ENABLED } from "../../lib/featureFlags";
+import LoginDisabledNotice from "./LoginDisabledNotice";
 
 interface PharmaSignupProps {
   onNavigate: (path: string) => void;
   onAuthSuccess: (session: { token: string; user: AuthUser }) => void;
 }
 
-export default function PharmaSignup({ onNavigate, onAuthSuccess }: PharmaSignupProps) {
+function PharmaSignupForm({ onNavigate, onAuthSuccess }: PharmaSignupProps) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -220,4 +222,11 @@ export default function PharmaSignup({ onNavigate, onAuthSuccess }: PharmaSignup
       </div>
     </div>
   );
+}
+
+export default function PharmaSignup(props: PharmaSignupProps) {
+  if (!LOGIN_ENABLED) {
+    return <LoginDisabledNotice onNavigate={props.onNavigate} />;
+  }
+  return <PharmaSignupForm {...props} />;
 }
