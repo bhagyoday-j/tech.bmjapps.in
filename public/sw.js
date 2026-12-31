@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v4';
+const CACHE_VERSION = 'v5';
 const STATIC_CACHE = `tech-bmjapps-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `tech-bmjapps-runtime-${CACHE_VERSION}`;
 const OFFLINE_URL = '/offline.html';

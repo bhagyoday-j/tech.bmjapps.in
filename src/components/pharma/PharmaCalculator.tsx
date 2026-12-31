@@ -100,7 +100,7 @@ export default function PharmaCalculator({ calculator, onNavigate }: PharmaCalcu
             <ChevronRight size={14} className="text-wise-mute" />
             <button
               type="button"
-              onClick={() => onNavigate("/pharma#pharma-tools")}
+              onClick={() => onNavigate("/pharma/tools")}
               className="hover:text-wise-ink transition-colors cursor-pointer"
             >
               Pharma Tools
@@ -289,7 +289,7 @@ export default function PharmaCalculator({ calculator, onNavigate }: PharmaCalcu
                 </h2>
                 <button
                   type="button"
-                  onClick={() => onNavigate("/pharma#pharma-tools")}
+                  onClick={() => onNavigate("/pharma/tools")}
                   className="inline-flex items-center gap-1.5 text-sm font-semibold text-wise-ink-deep hover:text-wise-positive-deep transition-colors cursor-pointer"
                 >
                   All pharma tools <ArrowRight size={15} />
@@ -357,7 +357,7 @@ export default function PharmaCalculator({ calculator, onNavigate }: PharmaCalcu
 
           <button
             type="button"
-            onClick={() => onNavigate("/pharma#pharma-tools")}
+            onClick={() => onNavigate("/pharma/tools")}
             className="w-full inline-flex items-center justify-center gap-2 rounded-[24px] bg-wise-green px-6 py-3 text-base font-semibold text-wise-ink hover:bg-wise-green-active active:scale-[0.98] transition-all cursor-pointer min-h-[48px]"
           >
             <ArrowLeft size={17} />

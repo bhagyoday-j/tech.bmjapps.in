@@ -12,6 +12,17 @@
     </script>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      // Apply the saved theme before paint. Dark is the default theme.
+      (function () {
+        try {
+          document.documentElement.dataset.theme = 'dark';
+          document.documentElement.classList.add('dark');
+        } catch (error) {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
     
     <!-- Core Primary SEO Metadata -->
     <title>Pharmaceutical Calculations for Standardization of Dosage Form</title>

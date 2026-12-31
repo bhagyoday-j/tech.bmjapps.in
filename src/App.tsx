@@ -11,6 +11,8 @@ import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 import BlogCard from "./components/BlogCard";
 import PharmaHub from "./components/pharma/PharmaHub";
+import PharmaTools from "./components/pharma/PharmaTools";
+import PharmaArticles from "./components/pharma/PharmaArticles";
 import PharmaArticle from "./components/pharma/PharmaArticle";
 import ConeAngleCalculator from "./components/pharma/ConeAngleCalculator";
 import ProfessorProfile from "./components/pharma/ProfessorProfile";
@@ -32,6 +34,13 @@ import {
   loadSession,
   saveSession,
 } from "./lib/api";
+
+function applyTheme(darkMode: boolean) {
+  document.documentElement.classList.toggle("dark", darkMode);
+  document.documentElement.dataset.theme = darkMode ? "dark" : "light";
+  document.body.classList.toggle("dark-theme", darkMode);
+  localStorage.setItem("theme", darkMode ? "dark" : "light");
+}
 
 const FAQS = [
   {
@@ -71,11 +80,10 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [darkMode, setDarkMode] = useState(() => {
     if (typeof window !== "undefined") {
-      const saved = localStorage.getItem("theme");
-      if (saved) return saved === "dark";
-      return window.matchMedia("(prefers-color-scheme: dark)").matches;
+      // Dark is the application default, including after refresh.
+      return true;
     }
-    return false;
+    return true;
   });
 
   const [headings, setHeadings] = useState<{ id: string; text: string; level: number }[]>([]);
@@ -119,7 +127,7 @@ export default function App() {
       trackEvent("search", { search_term: errorSearch.trim(), source: "404" });
       if (currentPath === "/pharma" || currentPath.startsWith("/pharma/")) {
         setPharmaSearchQuery(errorSearch.trim());
-        navigate("/pharma");
+        navigate("/pharma/articles");
       } else {
         setSearchQuery(errorSearch);
         navigate("/");
@@ -156,16 +164,24 @@ export default function App() {
     trackPageView(currentPath);
   }, [currentPath]);
 
+  const toggleDarkMode = () => {
+    setDarkMode((current) => {
+      const next = !current;
+      applyTheme(next);
+      return next;
+    });
+  };
+
   // Synchronize Dark Mode Class on DocumentElement
   useEffect(() => {
-    if (darkMode) {
-      document.documentElement.classList.add("dark");
-      localStorage.setItem("theme", "dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-      localStorage.setItem("theme", "light");
-    }
+    applyTheme(darkMode);
   }, [darkMode]);
+
+  // Mark pharma routes so the page background matches the pharma theme.
+  useEffect(() => {
+    const isPharmaRoute = currentPath === "/pharma" || currentPath.startsWith("/pharma/");
+    document.documentElement.classList.toggle("pharma-section", isPharmaRoute);
+  }, [currentPath]);
 
   // Sync route with window location
   useEffect(() => {
@@ -188,7 +204,7 @@ export default function App() {
       setSelectedTag("");
       setSelectedCategory("");
     }
-    if (!pathname.startsWith("/pharma")) {
+    if (pathname !== "/pharma/articles") {
       setPharmaSearchQuery("");
     }
     if (hash) {
@@ -383,7 +399,7 @@ export default function App() {
       title = `${calculatorDef.name} | Pharmaceutical Calculations for Standardization of Dosage Form`;
       description = calculatorDef.description;
       keywords = `${calculatorDef.name.toLowerCase()}, pharma calculator, pharmacy calculator, ${calculatorDef.category.toLowerCase()}, pharma tools, tech.bmjapps.in`;
-      ogImage = "https://tech.bmjapps.in/images/pharma/clinical-pharmacy.svg";
+      ogImage = "https://tech.bmjapps.in/images/pharma/pharma-tools-hero.png";
     } else if (currentPath === "/pharma/arogya-kundali") {
       title = "Ayurvedic Arogya Kundali | Patient Dosha Analysis | tech.bmjapps.in";
       description = "Ayurvedic Arogya Kundali is a free questionnaire-based Tridosha assessment for Vata, Pitta and Kapha. Instant Prakriti and Vikriti screening for Ayurvedic practitioners and students.";
@@ -393,7 +409,7 @@ export default function App() {
       title = "Angle of Repose Calculator | Pharmaceutical Calculations for Standardization of Dosage Form";
       description = "Measure the angle of repose of a powder cone from a camera image or photo. Get the cone angle, height, and diameter from the analysis server.";
       keywords = "angle of repose calculator, powder cone angle, powder flow, pharmaceutical powder, cone angle, pharma tools";
-      ogImage = "https://tech.bmjapps.in/images/pharma/clinical-pharmacy.svg";
+      ogImage = "https://tech.bmjapps.in/images/pharma/pharma-tools-hero.png";
     } else if (currentPath === "/500") {
       title = "500 Core Engine Interrupted | tech.bmjapps.in Runtime Error";
       description = "The requested core node encountered an unhandled runtime exception or stack overflow error.";
@@ -791,6 +807,8 @@ export default function App() {
   const segments = currentPath.split("/").filter(Boolean);
   const isCategoryPage = segments.length === 1 && ![ "categories", "about", "contact", "privacy-policy", "terms", "disclaimer", "500", "pharma" ].includes(segments[0]);
   const isPharmaPath = currentPath === "/pharma" || currentPath.startsWith("/pharma/");
+  const isPharmaToolsPath = currentPath === "/pharma/tools";
+  const isPharmaArticlesPath = currentPath === "/pharma/articles";
   const isCalculatorPath = currentPath === "/pharma/cone-angle-calculator";
   const isProfilePath = currentPath === "/pharma/prof/n-g-sutar";
   const isPharmaAuthPath = ["/pharma/login", "/pharma/signup", "/pharma/admin"].includes(currentPath);
@@ -819,6 +837,8 @@ export default function App() {
       const [cat, slug] = segments;
       const isSpecialCategory = ["categories"].includes(cat);
       if (
+        !isPharmaToolsPath &&
+        !isPharmaArticlesPath &&
         !isCalculatorPath &&
         !isArogyaKundaliPath &&
         !isProfilePath &&
@@ -863,7 +883,7 @@ export default function App() {
           trackEvent("search", { search_term: q, source: "navbar" });
           if (isPharmaPath) {
             setPharmaSearchQuery(q);
-            navigate("/pharma");
+            navigate("/pharma/articles");
           } else {
             setSearchQuery(q);
             setSelectedCategory("");
@@ -872,7 +892,7 @@ export default function App() {
           }
         }}
         darkMode={darkMode}
-        onToggleDarkMode={() => setDarkMode(!darkMode)}
+        onToggleDarkMode={toggleDarkMode}
         user={session?.user ?? null}
         onLogout={handleLogout}
       />
@@ -1004,7 +1024,7 @@ export default function App() {
                 {isPharmaPath ? "Back to Pharma Hub" : "Back to Dashboard"}
               </button>
               <button
-                onClick={() => navigate(isPharmaPath ? "/pharma#pharma-tools" : "/categories")}
+                onClick={() => navigate(isPharmaPath ? "/pharma/tools" : "/categories")}
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 border border-sentry-cool dark:border-sentry-hairline text-sentry-ink dark:text-white font-ui font-bold uppercase tracking-[0.2px] text-sm rounded-[8px] hover:bg-zinc-100 dark:hover:bg-sentry-faint transition cursor-pointer min-h-[44px]"
               >
                 <BookOpen size={16} />
@@ -1038,12 +1058,7 @@ export default function App() {
           </div>
         ) : segments[0] === "pharma" ? (
           segments.length === 1 ? (
-            <PharmaHub
-              posts={pharmaPosts}
-              onNavigate={navigate}
-              searchQuery={pharmaSearchQuery}
-              onClearSearch={() => setPharmaSearchQuery("")}
-            />
+            <PharmaHub posts={pharmaPosts} onNavigate={navigate} />
           ) : currentPath === "/pharma/login" ? (
             <PharmaLogin
               onNavigate={navigate}
@@ -1057,6 +1072,15 @@ export default function App() {
               session={session}
               onNavigate={navigate}
               onSessionInvalid={handleSessionInvalid}
+            />
+          ) : isPharmaToolsPath ? (
+            <PharmaTools onNavigate={navigate} />
+          ) : isPharmaArticlesPath ? (
+            <PharmaArticles
+              posts={pharmaPosts}
+              onNavigate={navigate}
+              searchQuery={pharmaSearchQuery}
+              onClearSearch={() => setPharmaSearchQuery("")}
             />
           ) : isArogyaKundaliPath ? (
             <ArogyaKundali onNavigate={navigate} />

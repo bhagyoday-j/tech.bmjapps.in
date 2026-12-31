@@ -417,6 +417,125 @@
   margin: 36px 0;
 }
 
+/* --- Dark theme for the Pharma (Wise) surface, inspired by Arogya Kundali --- */
+.dark {
+  color-scheme: dark;
+  --color-wise-canvas: #16231d;
+  --color-wise-sage: #c9d9cd;
+  --color-wise-ink: #eef6ec;
+  --color-wise-ink-deep: #b9ec9a;
+  --color-wise-body: #b7c6bb;
+  --color-wise-mute: #8fa095;
+  --color-wise-green-pale: #1f332a;
+  --color-wise-positive-deep: #9fe870;
+  --color-wise-negative-deep: #ff9a9a;
+}
+
+.dark.pharma-section body {
+  background-color: #0f1a15;
+}
+
+/* Surfaces that keep a deep tone in dark mode */
+.dark.pharma-section {
+  color-scheme: dark;
+  background-color: #0f1a15;
+  color: #eef6ec;
+}
+.dark.pharma-section .bg-wise-canvas {
+  background-color: #16231d;
+}
+.dark.pharma-section .text-wise-ink {
+  color: #eef6ec;
+}
+.dark.pharma-section .text-wise-body {
+  color: #b7c6bb;
+}
+.dark.pharma-section .text-wise-mute {
+  color: #8fa095;
+}
+.dark .bg-wise-sage {
+  background-color: #0f1a15;
+}
+.dark .bg-wise-ink {
+  background-color: #0a120e;
+}
+.dark .bg-wise-ink\/90 {
+  background-color: rgba(10, 18, 14, 0.92);
+}
+.dark .bg-wise-ink-deep,
+.dark .hover\:bg-wise-ink-deep:hover {
+  background-color: #14301f;
+}
+
+/* Soft borders and form controls */
+.dark .border-wise-ink {
+  border-color: #3a5044;
+}
+.dark select option {
+  background-color: #16231d;
+  color: #eef6ec;
+}
+.dark [class~="bg-[#fdecec]"] {
+  background-color: #3a1f20;
+}
+.dark .hover\:bg-\[\#fdecec\]:hover {
+  background-color: #3a1f20;
+}
+
+/* Lime accent buttons keep dark ink text */
+.dark :is(.bg-wise-green, .bg-wise-green-active) {
+  color: #0e0f0c;
+}
+.dark :is(.bg-wise-green, .bg-wise-green-active) :is(.text-wise-ink, .text-wise-ink-deep, .text-wise-body, .text-wise-canvas, .text-wise-sage) {
+  color: #0e0f0c;
+}
+
+/* Pharma markdown article typography */
+.dark .pharma-prose {
+  color: #b7c6bb;
+}
+.dark .pharma-prose > p:first-child,
+.dark .pharma-prose h2,
+.dark .pharma-prose h3,
+.dark .pharma-prose strong {
+  color: #eef6ec;
+}
+.dark .pharma-prose a {
+  color: #9fe870;
+  text-decoration-color: rgba(159, 232, 112, 0.5);
+}
+.dark .pharma-prose li::marker {
+  color: #9fe870;
+}
+.dark .pharma-prose blockquote {
+  background: #1a2f25;
+  border-left-color: #9fe870;
+  color: #cfe6d2;
+}
+.dark .pharma-prose table {
+  border-color: #2c3e33;
+}
+.dark .pharma-prose th,
+.dark .pharma-prose td {
+  border-bottom-color: #2c3e33;
+}
+.dark .pharma-prose th {
+  background: #1f332a;
+  color: #eef6ec;
+}
+.dark .pharma-prose code {
+  background: #1f332a;
+  color: #eef6ec;
+}
+.dark .pharma-prose pre {
+  background: #0a120e;
+  color: #dbe7dc;
+  border: 1px solid #2c3e33;
+}
+.dark .pharma-prose hr {
+  border-top-color: #2c3e33;
+}
+
 /* Angle of Repose Calculator scan line */
 @keyframes cone-scan {
   0% { top: 0; opacity: 0; }

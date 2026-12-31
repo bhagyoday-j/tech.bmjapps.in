@@ -1,5 +1,5 @@
 import React from "react";
-import { Terminal, Mail, Pill } from "lucide-react";
+import { Terminal, Mail } from "lucide-react";
 import { AuthUser } from "../lib/api";
 import { LOGIN_ENABLED } from "../lib/featureFlags";
 
@@ -14,14 +14,15 @@ const TECH_TOPICS = ["nodejs", "nextjs", "react", "cybersecurity", "devops", "ai
 
 const PHARMA_LINKS = [
   { name: "Pharma & Healthcare Hub", path: "/pharma" },
-  { name: "All Pharma Tools", path: "/pharma#pharma-tools" },
+  { name: "All Pharma Tools", path: "/pharma/tools" },
+  { name: "Pharma Articles", path: "/pharma/articles" },
   { name: "Angle of Repose Calculator", path: "/pharma/cone-angle-calculator" },
   { name: "Ayurvedic Arogya Kundali", path: "/pharma/arogya-kundali" },
 ];
 
 const PHARMA_DISCOVER_LINKS = [
   { name: "Care topics", path: "/pharma#topics" },
-  { name: "Latest pharma guides", path: "/pharma#articles" },
+  { name: "Latest pharma guides", path: "/pharma/articles" },
 ];
 
 const SITE_LINKS = [
@@ -33,7 +34,7 @@ const SITE_LINKS = [
 ];
 
 const DISCLAIMER =
-  "All content and drawings are for teaching purposes only and do not represent real laboratory data. Verify all information before using it for research.";
+  "All contents are for educational purposes only for accurate results visit your family doctor.";
 
 export default function Footer({ onNavigate, currentPath = "", user = null, onLogout }: FooterProps) {
   const isPharma = currentPath === "/pharma" || currentPath.startsWith("/pharma/");
@@ -65,19 +66,7 @@ export default function Footer({ onNavigate, currentPath = "", user = null, onLo
       {/* Brand */}
       <div className="space-y-4">
         {isPharma ? (
-          <button
-            type="button"
-            onClick={() => onNavigate("/pharma")}
-            className="flex items-center gap-2 cursor-pointer"
-            aria-label="BMJ Pharma home"
-          >
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-[8px] bg-wise-green text-wise-ink">
-              <Pill size={17} strokeWidth={2.5} />
-            </span>
-            <span className="font-display font-black tracking-[-0.02em] text-lg text-wise-sage">
-              BMJ<span className="text-wise-green">.Pharma</span>
-            </span>
-          </button>
+          null
         ) : (
           <button
             type="button"
@@ -226,8 +215,16 @@ export default function Footer({ onNavigate, currentPath = "", user = null, onLo
               {DISCLAIMER}
             </p>
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 pt-2 text-wise-sage/60">
-              <div>&copy; 2026 bmjapps.in. All rights reserved.</div>
-              <div>Nitin G Sutar</div>
+              <div>&copy; 2027 bmjapps.in. All rights reserved.</div>
+              <div className="flex flex-col items-start sm:items-end gap-1">
+                <a
+                  href="https://tech.bmjapps.in/pharma/prof/n-g-sutar"
+                  className="text-sm font-bold hover:text-wise-green transition-colors cursor-pointer"
+                >
+                  Developed by Dr. Nitin G Sutar
+                </a>
+                <div className="text-[11px]">Coded with ❤️ by Bhagyoday Jadhav</div>
+              </div>
             </div>
           </div>
         </div>
@@ -259,7 +256,7 @@ export default function Footer({ onNavigate, currentPath = "", user = null, onLo
 
         <div className="mt-10 pt-6 border-t border-sentry-cloud dark:border-sentry-hairline space-y-2 text-sm text-zinc-500 dark:text-sentry-muted">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 pt-2">
-            <div>&copy; 2026 bmjapps.in. All rights reserved.</div>
+            <div>&copy; 2027 bmjapps.in. All rights reserved.</div>
           </div>
         </div>
       </div>

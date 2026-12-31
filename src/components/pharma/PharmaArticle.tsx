@@ -271,7 +271,7 @@ export default function PharmaArticle({ post, meta, onNavigate }: PharmaArticleP
                       )}&url=${encodeURIComponent(window.location.href)}`
                     )
                   }
-                  className="inline-flex items-center justify-center gap-2 rounded-[24px] bg-wise-ink px-5 py-3 text-sm font-semibold text-wise-canvas hover:bg-wise-ink-deep transition-colors cursor-pointer min-h-[44px]"
+                  className="inline-flex items-center justify-center gap-2 rounded-[24px] bg-wise-ink px-5 py-3 text-sm font-semibold text-wise-sage hover:bg-wise-ink-deep transition-colors cursor-pointer min-h-[44px]"
                 >
                   <Twitter size={16} />
                   Share on X
