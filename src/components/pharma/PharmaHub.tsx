@@ -11,27 +11,23 @@ export default function PharmaHub({ onNavigate }: PharmaHubProps) {
       {/* ===== Hero band (sage canvas) ===== */}
       <section className="bg-wise-sage border-b border-wise-ink/10">
         <div className="max-w-[1200px] mx-auto px-5 sm:px-8 py-8 sm:py-10 lg:py-12">
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center lg:gap-10">
-            <div className="lg:col-span-7">
-              <div className="inline-flex items-center gap-2 rounded-full bg-wise-canvas px-4 py-1.5 text-xs font-semibold tracking-[0.12em] uppercase text-wise-ink-deep mb-4">
+          <div className="flex flex-col items-center text-center">
+            <div className="inline-flex items-center gap-2 rounded-full bg-wise-canvas px-4 py-1.5 text-xs font-semibold tracking-[0.12em] uppercase text-wise-ink-deep mb-4">
                 <span className="w-2 h-2 rounded-full bg-wise-positive" />
                 Pharma &amp; Healthcare
-              </div>
-              <h1 className="font-display font-black tracking-[-0.03em] text-[44px] leading-[0.98] sm:text-[64px] lg:text-[82px] text-wise-ink">
-                Medicine,
-                <br />
-                made clear.
-              </h1>
             </div>
-            <div className="lg:col-span-5">
-              <p className="text-lg sm:text-xl leading-[1.55] text-wise-body max-w-xl">
-                Useful tools for pharmaceutical calculations and Ayurvedic health assessments.
-                Designed for students, pharmacists, clinicians, and curious readers.
-              </p>
-              <p className="mt-4 text-sm text-wise-mute">
-                For education only. Always talk to a qualified clinician about your own health.
-              </p>
-            </div>
+            <h1 className="font-display font-black tracking-[-0.03em] text-[40px] leading-[1.02] sm:text-[56px] lg:text-[68px] text-wise-ink">
+              Standardization
+              <br />
+              of Herbal Formulations
+            </h1>
+            <p className="mt-5 text-lg sm:text-xl leading-[1.55] text-wise-body max-w-2xl">
+              Access practical tools for pharmaceutical calculations and Ayurvedic health assessments,
+              designed for students, pharmacists, clinicians, and informed readers.
+            </p>
+            <p className="mt-4 text-sm text-wise-mute max-w-2xl">
+              For educational purposes only. Please consult a qualified clinician for guidance regarding your health.
+            </p>
           </div>
         </div>
       </section>
