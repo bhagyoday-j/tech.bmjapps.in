@@ -222,6 +222,9 @@ export default function Footer({ onNavigate, currentPath = "", user = null, onLo
                 >
                   Developed by Dr. Nitin G Sutar
                 </a>
+                <div className="text-[11px]">
+                  HOD, Dept. of Pharmacognosy, Sanjivani College of Pharmaceutical Education and Research, (Autonomous) Kopargaon
+                </div>
                 <div className="text-[11px]">Coded with ❤️ by Bhagyoday Jadhav</div>
               </div>
             </div>

@@ -381,8 +381,8 @@ export default function App() {
       keywords = "pharma admin, registered users";
     } else if (currentPath === "/pharma/prof/n-g-sutar") {
       title = "Developed by Dr. Nitin G. Sutar | Pharmaceutical Calculations for Standardization of Dosage Form";
-      description = "Developed by Dr. Nitin G. Sutar, Sanjivani College of Pharmaceutical Education and Research, Kopargaon.";
-      keywords = "Dr. Nitin G. Sutar, Sanjivani College of Pharmaceutical Education and Research, Kopargaon";
+      description = "Developed by Dr. Nitin G. Sutar, HOD, Dept. of Pharmacognosy, Sanjivani College of Pharmaceutical Education and Research, (Autonomous) Kopargaon.";
+      keywords = "Dr. Nitin G. Sutar, HOD, Dept. of Pharmacognosy, Sanjivani College of Pharmaceutical Education and Research, Autonomous, Kopargaon";
       ogImage = "https://tech.bmjapps.in/images/n-g-sutar.png";
     } else if (calculatorDef) {
       title = `${calculatorDef.name} | Pharmaceutical Calculations for Standardization of Dosage Form`;
@@ -547,10 +547,11 @@ export default function App() {
         "@context": "https://schema.org",
         "@type": "Person",
         "name": "Dr. Nitin G. Sutar",
+        "jobTitle": "HOD, Dept. of Pharmacognosy",
         "image": "https://tech.bmjapps.in/images/n-g-sutar.png",
         "worksFor": {
           "@type": "CollegeOrUniversity",
-          "name": "Sanjivani College of Pharmaceutical Education and Research, Kopargaon"
+          "name": "Sanjivani College of Pharmaceutical Education and Research, (Autonomous) Kopargaon"
         },
         "url": "https://tech.bmjapps.in/pharma/prof/n-g-sutar"
       });

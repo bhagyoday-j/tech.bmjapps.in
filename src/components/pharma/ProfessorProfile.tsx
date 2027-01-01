@@ -12,7 +12,7 @@ export default function ProfessorProfile({ onNavigate }: ProfessorProfileProps) 
           Developed by Dr. Nitin G. Sutar
         </p>
         <p className="mt-3 text-base sm:text-lg text-wise-body">
-          Sanjivani College of Pharmaceutical Education and Research, Kopargaon.
+          HOD, Dept. of Pharmacognosy, Sanjivani College of Pharmaceutical Education and Research, (Autonomous) Kopargaon.
         </p>
         <button
           type="button"
